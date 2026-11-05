@@ -1,0 +1,181 @@
+# SDD 工作流（#5）— 阶段契约
+
+> 本文件是**唯一权威**。`sdd-router` 每次调度前必须先读它，禁止凭记忆复述流程。
+> 三套上游各管一段：**spec-kit 出骨架 · superpowers 出纪律 · CE 出复利**。
+> 设计原则：**每个槽位只有一个 owner**，其余同槽位技能一律排除（见 §3），这是"技能互相抢"的根治手段。
+
+## 1. 阶段表
+
+| 阶段 | 唯一 owner 技能 | 产物 | 出口门禁 |
+|---|---|---|---|
+| S0 分流 | `sdd-router` | `.sdd/state.yaml` | §4 小改动判据 |
+| S1 澄清 | `superpowers:brainstorming` | `specs/<nnn>-<slug>/design.md` | **P1 人工确认** |
+| S2 章程 | `speckit-constitution` | `.specify/memory/constitution.md` | 每项目一次 |
+| S3 规格 | `speckit-specify`（需要时 `speckit-clarify`） | `spec.md` | **P2 人工确认** |
+| S4 技术计划 | `speckit-plan` | `plan.md` | — |
+| S5 任务清单 | `speckit-tasks` | `tasks.md` | **P3 人工确认** |
+| S6 隔离 | `superpowers:using-git-worktrees` | worktree + 分支 | 基线测试先跑通 |
+| S7 细化 | `superpowers:writing-plans` | `exec-plan.md` | — |
+| S8 执行 | `superpowers:subagent-driven-development` | 代码 + 每任务 ledger | 每任务两段式评审 |
+| S9 编码纪律 | `superpowers:test-driven-development` | 测试 + 实现 | RED→GREEN→REFACTOR |
+| S10 评审 | `superpowers:requesting-code-review` → `receiving-code-review` | 评审结论 | Critical/Important 阻塞推进 |
+| S11 验证 | `superpowers:verification-before-completion` | 验证证据 | 先跑命令再宣称完成 |
+| S12 收尾 | `superpowers:finishing-a-development-branch` | merge / PR / 保留 / 丢弃 | **人工选** |
+| S13 沉淀 | `ce-compound` | `solutions/` | — |
+
+S9 / S10 / S11 由 S8 内部按每任务触发，不需要人工逐步推进；其余阶段一步一停。
+
+## 2. 接力契约（三套上游的接缝）
+
+这三处是上游文本里**已经预留**的接口，不是硬缝：
+
+1. **计划路径覆盖**：`superpowers:writing-plans` 原文写 "Save plans to `docs/superpowers/plans/…`（User preferences for plan location override this default）"。
+   → 本工作流**覆盖**为 `specs/<nnn>-<slug>/exec-plan.md`，与 spec-kit 产物同目录，不另起 `docs/superpowers/`。
+2. **执行模式选择**：`superpowers:executing-plans` 原文写 "Superpowers works much better with access to subagents（Claude Code / Codex CLI / Codex App / Copilot CLI / Gemini CLI 都算）；有 subagent 就用 `subagent-driven-development`"。
+   → 本工作流固定用 **S8 `subagent-driven-development`**；`executing-plans` 只作备用（无 subagent 时）。
+3. **隔离优先原生工具**：`superpowers:using-git-worktrees` 原文 "Prefer your platform's native worktree tools … Never fight the harness"。
+   → Codex 下用原生 worktree 工具；不可用时才回退 `git worktree add`。
+
+**粒度分工（避免重复产出）**：
+
+| 文件 | owner | 粒度 |
+|---|---|---|
+| `plan.md` | speckit-plan | 技术方案与架构决策 |
+| `tasks.md` | speckit-tasks | 任务清单（可独立评审的交付单元） |
+| `exec-plan.md` | superpowers:writing-plans | 每任务展开成 2–5 分钟一步，带确切文件路径与验证命令 |
+
+## 3. 同槽位技能：关停清单
+
+本工作流**零复制**——技能全部来自全局插件，所以"唯一 owner"必须靠**逐技能关闭**实现。
+下列技能请在 **Codex 插件页**逐个关掉（开关在插件详情页；插件必须是启用状态才会列出技能）。
+
+> **关停判据**（不只服务 #5）：① 两个技能**触发面重合**（同一句话能同时命中）就要收敛一个，
+> 否则不止 #5，**任何会话**都可能出现"同一请求走不同流程"的不确定；② 触发面能分清的
+> （例如"生成想法" vs "澄清需求"）不算冲突，都留；③ 与 #5 无关的通用冲突也在这里一并清掉——
+> 目标是**所有会话都不冲突**。
+
+### 3.1 全局插件里要关掉的
+
+| 关掉 | 属于 | 抢谁的槽 | 理由 |
+|---|---|---|---|
+| `ce-brainstorm` | compound-engineering | S1 澄清 | 与 superpowers:brainstorming 同槽（其"小改动判据"已吸收进 §4） |
+| `ce-plan` | compound-engineering | S4 计划 | 与 speckit-plan 同槽 |
+| `ce-work` | compound-engineering | S8 执行 | 与 subagent-driven-development 同槽 |
+| `ce-worktree` | compound-engineering | S6 隔离 | 与 using-git-worktrees 同槽 |
+| `ce-commit-push-pr` | compound-engineering | S12 收尾 | 与 finishing-a-development-branch 同槽（后者含选项菜单） |
+| `lfg` | compound-engineering | 全流程 | 自主端到端跑到开 PR，与本工作流"一步一步"直接冲突 |
+| `engineering/tdd` | mattpocock-skills | S9 编码 | 与 superpowers:test-driven-development 同槽 |
+| `engineering/code-review` | mattpocock-skills | S10 评审 | 与 requesting/receiving-code-review 同槽 |
+| `engineering/implement` | mattpocock-skills | S8 执行 | 与 subagent-driven-development 同槽 |
+| `engineering/implement-spec` | mattpocock-skills | S8 执行 | 同上 |
+| `engineering/to-spec` | mattpocock-skills | S3 规格 | 与 speckit-specify 同槽 |
+| `engineering/to-tickets` | mattpocock-skills | S5 任务 | 与 speckit-tasks 同槽 |
+
+<!-- disable-list: ce-brainstorm, ce-plan, ce-work, ce-worktree, ce-commit-push-pr, lfg, engineering/tdd, engineering/code-review, engineering/implement, engineering/implement-spec, engineering/to-spec, engineering/to-tickets -->
+
+**superpowers 的 14 个技能一个都不用关**——它们全是本工作流的 owner 或轮外工具。
+kicad-happy 全部保留（硬件领域技能，不抢本流程的槽）。
+
+### 3.2 项目里要移出的（不是插件，UI 管不到）
+
+`specify init` 会把下列技能装进 `<Target>/.agents/skills/`，它们是**普通文件**，要在项目里处理：
+
+| 移出 | 理由 |
+|---|---|
+| `speckit-implement` | **硬冲突**：会自驱实现，与 superpowers 的执行纪律并行两套 |
+| `speckit-converge` | 同上；按 spec-kit 的收敛循环重跑实现 |
+| `speckit-taskstoissues` | 需要 GitHub issue 远端，本工作流不依赖 |
+
+`install.ps1 -SpecKit` 会自动把这 3 个目录移到 `<Target>/.sdd/disabled-skills/`：
+**不在技能根下所以不会被加载**，同时保留可恢复。
+
+### 3.3 可选关（同槽轮外工具，看个人偏好）
+
+| 技能 | 说明 |
+|---|---|
+| `productivity/handoff` | 与 `ce-handoff` 同槽；两个都是轮外工具，留一个够用 |
+| `engineering/prototype` | 与 `ce-prototype` 同槽 |
+| `ce-debug` | **二者只能留一个**（触发面完全重合：都接 debug/diagnose，差别只在产物）。**已定：留 `ce-debug`、关 `systematic-debugging`**，§7 的 owner 名已同步为 `ce-debug` |
+| `engineering/diagnosing-bugs` | **建议关**：第三个 debug 技能，契约里根本没有它的位置 |
+| `productivity/grilling`、`productivity/grill-me`、`engineering/grill-with-docs` | 与 S1 brainstorming 部分重叠（都在盘问需求） |
+| `ponytail-review` | 与 S10 评审重叠（ponytail 本体建议留着） |
+| `ce-bakeoff` | 让多个方案互相竞争的重流程，本工作流不用；触发面窄但不关会在大改动时抢 S4 |
+| `engineering/pr`（mattpocock） | 只写 PR 文案，与 S12 收尾菜单轻微重叠；触发面窄，可留 |
+| `ce-pov` | 与你的常驻 `critical-thinking` **触发面重合**（都接"评估 / 质疑 / 审视一个方案"）。若你不需要"召集其他模型做裁决"这个功能，就关掉它，只留中文的常驻纪律 |
+
+> 关停状态**就写在 `~/.codex/config.toml` 里**（`[[skills.config]]` 块：`name = "插件名:技能叶子名"`
+> + `enabled = false`，例如 `mattpocock-skills:tdd`）——插件 UI 只是它的图形界面，所以可以脚本核对。
+> 手改后 app 是否立即采纳我没实测，稳妥起见仍建议用 UI 改。
+
+### 3.4 禁止关停（#5 依赖，关掉就断链）
+
+清理插件时**不要**动这些——它们是本工作流的 owner 或契约里点名的轮外工具：
+
+| 技能 | 角色 |
+|---|---|
+| `brainstorming` | **S1 澄清 owner**（关掉 S1 就没有 owner 了） |
+| `using-git-worktrees`、`writing-plans`、`executing-plans` | S6 / S7 与执行后备 owner |
+| `subagent-driven-development` | **S8 执行 owner** |
+| `test-driven-development` | **S9 编码 owner** |
+| `requesting-code-review`、`receiving-code-review` | **S10 评审 owner** |
+| `verification-before-completion` | **S11 验证 owner** |
+| `finishing-a-development-branch` | **S12 收尾 owner** |
+| `ce-debug`、`dispatching-parallel-agents`、`using-superpowers`、`writing-skills` | §7 轮外工具（debug owner 已是 `ce-debug`） |
+| `ce-compound` | **S13 沉淀 owner** |
+| `ce-code-review`、`ce-simplify-code`、`ce-test-browser`、`ce-commit`、`ce-handoff`、`ce-compound-refresh`、`ce-explain`、`ce-pov`、`ce-ideate`、`ce-prototype`、`ce-doc-review`、`ce-noslop` | §7 轮外工具 |
+
+`spec-kit` 的 `speckit-constitution`/`speckit-specify`/`speckit-clarify`/`speckit-plan`/`speckit-tasks`
+同样属于 §1 的 owner，不要删（§3.2 只移出 `implement`/`converge`/`taskstoissues`）。
+
+> `ponytail` 是**常驻模式**（hook 注入），不靠关技能解决：两个"流程型"技能与它冲突时，
+> 直接在该会话说「normal mode」或「stop ponytail」即可，`WORKFLOW.md` §4 的小改动判据本身也与 YAGNI 一致。
+
+## 4. 小改动判据（来自 ce-brainstorm，已吸收）
+
+**不是所有改动都值得跑完整流程。** 同时满足以下全部条件时，跳过 S1–S7，只跑 S8→S13：
+
+- 单文件或少文件、无接口/契约变化、无跨模块影响
+- 不需要新架构决策，需求一句话能说清
+- 现有测试能覆盖，或新增测试少于 1 个用例
+
+否则从 S1 开始；**拿不准就从 S1 开始**（多问一轮的成本远低于返工）。
+
+## 5. 状态文件
+
+`<Target>/.sdd/state.yaml`：
+
+```yaml
+feature: 001-photo-organizer   # 无进行中 feature 时写 null
+stage: S4                      # 当前阶段编号
+owner: speckit-plan            # 当前 owner 技能
+worktree: null                 # S6 后的 worktree 路径
+updated: 2026-10-16
+```
+
+规则：每阶段结束由 router 更新；`stage` 只前进或显式回退（回退要在会话里说明原因）。
+
+## 6. 调用方式
+
+在本项目的 Codex 会话里说一次 **"走 SDD 流程"**（或 `/sdd-router`），之后每一步都由它调度，
+不需要你记技能名。中间要插别的工具（调试、简化、解释）时直接说，router 不抢这些轮外请求。
+
+## 7. 轮外工具箱（不抢槽位，随时可用）
+
+| 技能 | 用途 |
+|---|---|
+| `ce-debug` | 遇到 bug / 测试失败时的诊断循环（**本工作流的 debug owner**） |
+| `superpowers:dispatching-parallel-agents` | 2+ 个互不依赖的任务并行派发 |
+| `superpowers:writing-skills` | 写/改技能本身 |
+| `ce-code-review` | 独立评审（内含 `learnings-researcher` persona，会去读 `solutions/`） |
+| `ce-simplify-code` | 已定稿代码的简化 |
+| `ce-test-browser` | 浏览器端验证 |
+| `ce-commit` | 单次提交 |
+| `ce-handoff` | 会话交接快照 |
+| `ce-compound-refresh` | 维护/清理已沉淀经验 |
+| `ce-explain` / `ce-pov` / `ce-ideate` / `ce-prototype` / `ce-doc-review` / `ce-noslop` | 解释 / 判定 / 找想法 / 原型 / 文档评审 / 去 AI 味 |
+
+> 调试槽只留**一个** owner，**你已经选定 `ce-debug`**（并关掉了 `systematic-debugging`）。
+> 要知道代价：superpowers 的 `using-superpowers` 内部把 "Fix this bug" 路由给
+> `superpowers:systematic-debugging`，那条引用现在悬空（不影响运行，只是那个技能已经不在了）。
+> 若想跟随上游路由，反过来即可：开 `systematic-debugging`、关 `ce-debug`。
+> **代替规则**：任何时候 `using-superpowers` 让你去用 `systematic-debugging`，一律改用 `ce-debug`。

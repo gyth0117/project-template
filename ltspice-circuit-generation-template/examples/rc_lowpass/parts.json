@@ -1,0 +1,26 @@
+{
+  "snapshot_date": "2026-10-25",
+  "source": "LCSC/JLCPCB public catalog",
+  "parts": {
+    "R1": {
+      "lcsc": "C25804",
+      "mpn": "0603WAF1002T5E",
+      "package": "0603",
+      "description": "10k 1% 100mW 0603 thick-film resistor",
+      "model": "ideal resistor",
+      "model_source": "ideal",
+      "notes": "Library candidate; verify live stock before ordering."
+    },
+    "C1": {
+      "lcsc": "C14663",
+      "mpn": "CC0603KRX7R9BB104",
+      "manufacturer": "YAGEO",
+      "package": "0603",
+      "description": "100nF 10% 50V X7R 0603 ceramic capacitor",
+      "model": "ideal capacitor",
+      "model_source": "ideal",
+      "notes": "Present in LCSC library; JLC stock was 0 at snapshot time."
+    }
+  }
+}
+

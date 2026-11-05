@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.raw
+*.log
+*.op.raw
+*.db
+.uv-cache/
+.uv-python/
+runs/
+examples/*/optimization-demo*/
+scratch/
+library/generated/*
+!library/generated/.gitkeep
+
+

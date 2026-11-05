@@ -1,0 +1,35 @@
+{
+  "requirements": [
+    {
+      "id": "RQ-001",
+      "description": "100 Hz voltage gain",
+      "analysis": "ac",
+      "axis": "frequency",
+      "probe": "V(OUT)",
+      "metric": "gain_db_at",
+      "at": 100,
+      "unit": "dB",
+      "pass": {
+        "op": ">=",
+        "value": -3
+      },
+      "waveform_required": true
+    },
+    {
+      "id": "RQ-002",
+      "description": "1 kHz attenuation",
+      "analysis": "ac",
+      "axis": "frequency",
+      "probe": "V(OUT)",
+      "metric": "gain_db_at",
+      "at": 1000,
+      "unit": "dB",
+      "pass": {
+        "op": "<=",
+        "value": -12
+      },
+      "waveform_required": true
+    }
+  ]
+}
+

@@ -1,0 +1,25 @@
+{
+  "method": "Nelder-Mead",
+  "initial": {
+    "r1": 220000.0,
+    "rd": 4700.0,
+    "gain_1k": 123.69736847891721,
+    "gain_db": 41.847209212106804,
+    "vgs": 1.3154297594579847,
+    "vds": 3.591699628908283
+  },
+  "optimal": {
+    "r1": 212974.06911849976,
+    "rd": 15000.0,
+    "gain_1k": 355.1271714201119,
+    "gain_db": 51.00767804453266,
+    "vgs": 1.316947960774471,
+    "vds": 0.5099386441242867,
+    "sat_ok": true
+  },
+  "improvement_db": 9.160468832425856,
+  "n_evaluations": 77,
+  "elapsed_sec": 99.35617113113403,
+  "converged": false,
+  "message": "Maximum number of iterations has been exceeded."
+}

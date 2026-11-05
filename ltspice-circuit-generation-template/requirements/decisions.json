@@ -1,0 +1,10 @@
+{
+  "product_decisions": [],
+  "agent_technical_decisions": [],
+  "assumptions": [],
+  "non_goals": [
+    "production reliability qualification",
+    "PCB layout and manufacturing outputs"
+  ]
+}
+

@@ -1,0 +1,12 @@
+{
+  "variables": [
+    "C1"
+  ],
+  "requirement_id": "RQ-002",
+  "direction": "minimize",
+  "maxiter": 2,
+  "popsize": 3,
+  "seed": 7,
+  "polish": false
+}
+

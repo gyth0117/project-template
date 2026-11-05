@@ -1,0 +1,17 @@
+{
+  "parameters": {
+    "R1": {
+      "value": 10000,
+      "min": 1000,
+      "max": 100000,
+      "unit": "ohm"
+    },
+    "C1": {
+      "value": 1e-7,
+      "min": 4.7e-8,
+      "max": 2.2e-7,
+      "unit": "F"
+    }
+  }
+}
+

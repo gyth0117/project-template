@@ -1,0 +1,20 @@
+[project]
+name = "circuit-project"
+version = "0.1.0"
+description = "SKiDL + PySPICE 电路自动生成、仿真与参数优化工具链"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "matplotlib>=3.11.1",
+    "numpy>=2.5.1",
+    "optuna>=4.9.0",
+    "pandas>=3.0.5",
+    "pyspice>=1.5",
+    "scipy>=1.18.0",
+    "skidl>=2.3.0",
+    "schemdraw>=0.23",
+    "sympy>=1.14.0",
+]
+
+[tool.uv]
+# 锁定 Python 版本，避免误用系统 3.14
+dev-dependencies = []

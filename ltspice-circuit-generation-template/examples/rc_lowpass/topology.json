@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "revision": "r001",
+  "feature_id": "F001-rc-lowpass",
+  "ports": {
+    "input": "IN",
+    "output": "OUT",
+    "ground": "0"
+  },
+  "components": [
+    {
+      "ref": "V1",
+      "kind": "V",
+      "pins": {
+        "P": "IN",
+        "N": "0"
+      },
+      "value": "AC 1"
+    },
+    {
+      "ref": "R1",
+      "kind": "R",
+      "pins": {
+        "A": "IN",
+        "B": "OUT"
+      },
+      "value": "{R1}"
+    },
+    {
+      "ref": "C1",
+      "kind": "C",
+      "pins": {
+        "A": "OUT",
+        "B": "0"
+      },
+      "value": "{C1}"
+    }
+  ],
+  "analyses": [
+    {
+      "type": "ac",
+      "command": ".ac dec 100 10 10k"
+    }
+  ],
+  "probes": [
+    "V(IN)",
+    "V(OUT)"
+  ]
+}
+

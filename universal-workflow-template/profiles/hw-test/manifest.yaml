@@ -1,0 +1,67 @@
+id: hw-test
+name: 硬件/自动化测试
+version: 1.1.0
+workflow_compat: ">=2.0.0 <3.0.0"        # router 加载时校验与 WF.md version，不符报错停止
+description: >
+  面向 DUT（被测设备）串口自动化测试场景：追加 verify-layer:dut 验证层、
+  hw-adjacent 三类模块治理（direct/stateful/long-running，场景化 DUT 验证）、
+  S7.dut 整机全集复跑 + Human 真机操作共签门禁，
+  并携带 DUT 串口驱动脚本（探测/控制台/测试执行）。
+
+vocabulary:                               # 词表增量（append-only）
+  verify-layer:
+    append:
+      dut: 真机 DUT 验证。场景化用例随所属模块组在 S6 分支执行（须标 modules 字段）；
+           整机全集在 S7.dut 复跑；AC 必须写明可观察判定信号
+  module_annotation:
+    append:
+      hw-adjacent:direct: 直接触碰硬件的模块（串口/GPIO/传感器驱动等）；冻结前须分支上 DUT probe 冒烟通过
+      hw-adjacent:stateful: 经驱动间接持有硬件状态的模块（连接管理/会话/缓冲区）；冻结前须分支上关联 dut AC 场景化用例通过
+      hw-adjacent:long-running: 长时间运行占用硬件资源的模块（采集循环/监控）；冻结前须分支上关联 dut AC 含时长/资源场景化用例通过
+
+state_machine:                            # 状态机增量
+  stages:
+    S7:
+      sequence_append: [dut]              # [regression, report] + [dut]，串行
+      artifacts_append:
+        dut: [specs/<feature>/dut-evidence/]
+  gates:
+    G6.m:
+      extra_freeze_condition: >
+        hw-adjacent 标注模块 merge 冻结前，须在分支上完成场景化 DUT 验证：
+        spec.md 中 verify-layer:dut 且 modules 含本模块的全部 AC 场景化用例通过
+        （direct 类另须 DUT probe 冒烟通过）——未满足不得 merge
+    G7.dut:                               # 新注册门禁
+      id: dut-verify
+      protocol: G-SIGN
+      reviewer: agents/dut-verify-witness.md   # 相对 profile 根
+      signatory: ai+human
+      human_mode: 实机操作验收             # 2.0：Human 签名前置条件——亲手按 checklist 操作真机逐项确认，不得仅凭 AI 证据摘要签名
+      target: [specs/<feature>/dut-evidence/, specs/<feature>/dut-testcases.yaml, spec.md 的 verify-layer:dut AC]
+
+ask_whitelist_append:                     # 2.0：领域专属提问白名单追加条目
+  - 真机安全风险确认（涉及设备物理状态改变、供电切换、可能损坏 DUT 的操作前必须确认）
+
+gate_extensions:                          # router 派发该 gate 时内联的 checklist 增量
+  G1: docs/gates/g1.md
+  G2: docs/gates/g2.md
+  G3: docs/gates/g3.md
+  G4: docs/gates/g4.md
+  G5: docs/gates/g5.md
+  G6: docs/gates/g6.md                    # 仅 G6.m 模式适用（文内注明）
+  G7.regression: docs/gates/g7-regression.md
+
+stage_extensions:                         # stage 技能开工时读取并同等效力遵循
+  S1: docs/stages/s1-brainstorm.md
+  S2: docs/stages/s2-constitution.md
+  S3: docs/stages/s3-specify.md
+  S4: docs/stages/s4-plan.md
+  S5: docs/stages/s5-tasks.md
+  S6: docs/stages/s6-implement.md
+  S7: docs/stages/s7-verify.md            # 最大：HW DUT 整机复跑 + Human 真机操作验收全文
+  S8: docs/stages/s8-compound.md
+
+assets:                                   # 资产清单（相对 profile 根）
+  agents: [agents/dut-verify-witness.md]
+  scripts: [scripts/dut/dut_console.py, scripts/dut/dut_probe.py, scripts/dut/dut_test_runner.py]
+  references: [docs/references/dut-driver.md]
