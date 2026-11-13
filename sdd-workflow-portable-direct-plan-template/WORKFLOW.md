@@ -1,11 +1,13 @@
 # SDD 工作流（#9，自带技能 · 直出执行计划）— 阶段契约
 
 > 本文件是**唯一权威**。`sdd-router` 每次调度前必须先读它，禁止凭记忆复述流程。
+> **前置**：项目必须用 `install.ps1 -SpecKit` 安装并具备 `.specify/`；只装技能副本时不得启动 S1–S12。
 > 三套上游各管一段：**spec-kit 出骨架 · superpowers 出纪律 · CE 出复利**。
 > 设计原则：**每个槽位只有一个 owner**，其余同槽位技能一律排除（见 §3），这是"技能互相抢"的根治手段。
 >
-> **与 #6 的唯一区别**：#6 有 S7「细化」把 `tasks.md` 展开成 `exec-plan.md`；
-> **#9 删掉 S7**，让 `speckit-tasks` 在 S5 直接产出**可执行计划**（`### Task N` 块），
+> **与 #6 的主要区别**：#6 有 S7「细化」把 `tasks.md` 展开成 `exec-plan.md`；
+> **#9 删掉 S7 细化，原 S8 执行重编号为 S7**，让 `speckit-tasks` 在 S5 直接产出
+> **可执行计划**（`### Task N` 块），
 > S7 执行阶段直接读 `tasks.md`，全流程只有一份计划文档。移植性与 #6 相同（自带技能，不依赖插件）。
 
 ## 1. 阶段表
@@ -76,6 +78,7 @@ S8 / S9 / S10 由 S7 内部按每任务触发，不需要人工逐步推进；�
    **不强制 adversarial**。
    - subagent 只拿：产物路径、上游已冻结产物路径、文档类型；**不要塞会话历史**。
    - 文档类型：S1/S2/S3 = `requirements`；S4/S5 = `plan`。
+   - S5-lite 的审查上下文只含 `tasks.md` 与**实际存在**的已冻结上游产物；缺 spec/plan 是预期状态。
 2. 显式给 subagent `edit authority: none`——只审不改；修改由阶段 owner 做。
    审查前记一次产物哈希，审查后再算一次；不一致 → reviewer 改了文件，**本轮作废并停下**。
 3. 阻塞判据：`severity ∈ {P0,P1}` 且 `confidence ≥ 75`。P2/P3 或 confidence 50 只记录，不阻塞。
@@ -94,6 +97,7 @@ S8 / S9 / S10 由 S7 内部按每任务触发，不需要人工逐步推进；�
 ```yaml
 schema: 1
 feature: 001-android-audio-analyzer
+history: []
 artifacts:
   design:
     path: specs/001-android-audio-analyzer/design.md
@@ -102,9 +106,11 @@ artifacts:
     review:
       rounds: 2
       verdict: pass
+      sha256: <normalized-sha256>
       report: specs/001-android-audio-analyzer/reviews/S1-round2.md
     human:
       verdict: pass
+      sha256: <normalized-sha256>
       at: 2026-11-14T10:00+08:00
     frozen:
       sha256: <normalized-sha256>
@@ -113,25 +119,25 @@ artifacts:
     path: .specify/memory/constitution.md
     stage: S2
     gate: P2
-    review: { rounds: 1, verdict: pass, report: specs/001-android-audio-analyzer/reviews/S2-round1.md }
-    human: { verdict: pass, at: 2026-11-14T10:20+08:00 }
+    review: { rounds: 1, verdict: pass, sha256: <normalized-sha256>, report: specs/001-android-audio-analyzer/reviews/S2-round1.md }
+    human: { verdict: pass, sha256: <normalized-sha256>, at: 2026-11-14T10:20+08:00 }
     frozen: { sha256: <normalized-sha256>, at: 2026-11-14T10:20+08:00 }
 ```
 
 - 哈希口径：UTF-8、CRLF→LF、去行尾空白、统一单个结尾换行，再 SHA-256（小写十六进制）。
 - 计算工具：`.sdd/scripts/artifact-hash.ps1 -Path <artifact>`；POSIX 用等价的 UTF-8/LF/
   去行尾空白归一化后 `sha256sum`。
-- 冻结哈希必须同时等于"审查通过时哈希"与"人工批准时哈希"；三者不等 → 不允许冻结。
+- S1/S2/S3/S5：冻结哈希必须同时等于 `review.sha256` 与 `human.sha256`；三者不等 → 不允许冻结。
+- S4：`human: null`；冻结哈希必须等于 `review.sha256`。
 - router 每次调度前重算所有已冻结产物的哈希；任一不匹配 → 停，报期望/实际与所属门禁。
-- S4 无人工门禁，`human` 写 `null`；其余阶段 `human` 必须有 `verdict: pass`。
 
 ### 2.3 解冻与级联失效
 
-- 改 `design.md` → 清 P1/P2/P3/P4。
-- 改 `constitution.md` → 清 P2/P3/P4。
-- 改 `spec.md` → 清 P3/P4。
-- 改 `plan.md` → 清 P4，并重开 S4 审查。
-- 改 `tasks.md` → 清 P4。
+- 改 `design.md` → 清除 design 及 constitution/spec/plan/tasks 的 `review/human/frozen`，回退 S1。
+- 改 `constitution.md` → 清除 constitution/spec/plan/tasks 的 `review/human/frozen`，回退 S2。
+- 改 `spec.md` → 清除 spec/plan/tasks 的 `review/human/frozen`，回退 S3。
+- 改 `plan.md` → 清除 plan/tasks 的 `review/human/frozen`，回退 S4。
+- 改 `tasks.md` → 清除 tasks 的 `review/human/frozen`，回退 S5。
 - 只有明确指令 `解冻 P<N>` / `解冻 S<N>` 才能清记录；清完把 `state.stage` 回退到对应阶段，
   理由写入 `history`。
 - **§4 小改动不能绕过冻结校验**：只要触碰已冻结产物，仍按本节处理。
@@ -140,10 +146,11 @@ artifacts:
 
 本版（#9）**自带技能**：`vendor/superpowers/skills/`（12 个）与 `vendor/compound-engineering/skills/`
 （14 个）由 `install.ps1` 装进 `<Target>/.agents/skills/`。
-**在没装这些插件的机器上，本节你什么都不用做**——冲突技能压根不存在。
+**在没启用这些插件的机器上，本节你什么都不用做**——冲突技能不会被加载。
 
-只有一种情况要处理：**这台机器同时装了 `superpowers` / `compound-engineering` 插件**。
-那时同一技能会出现两份（项目级 + 插件），必须二选一：
+只有一种情况要处理：**这台机器启用了 `superpowers` / `compound-engineering` 中的任一插件**
+（两个都启用也一样）。那时该插件的同名技能会出现两份（项目级 + 插件），必须二选一：
+仅有缓存但 `enabled = false` 不算冲突。
 
 - 推荐：在插件详情页把 §3.1 的同槽技能**逐个关掉**；
 - 或者：整插件关掉（`~/.codex/config.toml` 里 `[plugins."…"] enabled = false`）——
@@ -154,7 +161,7 @@ artifacts:
 > "澄清需求"）不算冲突，都留；③ 与工作流无关的通用冲突也在这里一并清掉——
 > 目标是**所有会话都不冲突**。
 
-### 3.1 若本机装了插件，要关掉的
+### 3.1 若本机启用了插件，要关掉的
 
 | 关掉 | 属于 | 抢谁的槽 | 理由 |
 |---|---|---|---|
@@ -196,7 +203,6 @@ kicad-happy 全部保留（硬件领域技能，不抢本流程的槽）。
 |---|---|
 | `productivity/handoff` | 与 `ce-handoff` 同槽；两个都是轮外工具，留一个够用 |
 | `engineering/prototype` | 与 `ce-prototype` 同槽 |
-| `ce-debug` | **二者只能留一个**（触发面完全重合：都接 debug/diagnose，差别只在产物）。**已定：留 `ce-debug`、关 `systematic-debugging`**，§7 的 owner 名已同步为 `ce-debug`；本版 `vendor/` 也只打包 `ce-debug` |
 | `engineering/diagnosing-bugs` | **建议关**：第三个 debug 技能，契约里根本没有它的位置 |
 | `productivity/grilling`、`productivity/grill-me`、`engineering/grill-with-docs` | 与 S1 brainstorming 部分重叠（都在盘问需求） |
 | `ponytail-review` | 与 S9 评审重叠（ponytail 本体建议留着） |
@@ -204,13 +210,17 @@ kicad-happy 全部保留（硬件领域技能，不抢本流程的槽）。
 | `engineering/pr`（mattpocock） | 只写 PR 文案，与 S11 收尾菜单轻微重叠；触发面窄，可留 |
 | `ce-pov` | 与你的常驻 `critical-thinking` **触发面重合**（都接"评估 / 质疑 / 审视一个方案"）。若你不需要"召集其他模型做裁决"这个功能，就关掉它，只留中文的常驻纪律 |
 
+`ce-debug` **不可选关**：它是 §7 的 debug owner。上游 `systematic-debugging` 与本版 `ce-debug`
+触发面重合，本版已选择不打包前者；不要把 `ce-debug` 当成可选项关掉。
+
 > 关停状态**就写在 `~/.codex/config.toml` 里**（`[[skills.config]]` 块：`name = "插件名:技能叶子名"`
 > + `enabled = false`）——插件 UI 只是它的图形界面，所以可以脚本核对。
-> 本版自带技能，只有在"这台机器也装了插件"时才需要用到这一节。
+> 本版自带技能，只有在"这台机器也启用了插件"时才需要用到这一节。
 
-### 3.4 禁止关停（#9 依赖，关掉就断链）
+### 3.4 默认保留（#9 owner 与轮外能力）
 
-清理插件时**不要**动这些——它们是本工作流的 owner 或契约里点名的轮外工具：
+清理插件时，除 §3.3 明确可关的以外，**不要**动这些——它们是本工作流的 owner
+或契约里点名的轮外工具；关掉 owner 会断链，关掉轮外工具会削减能力：
 
 | 技能 | 角色 |
 |---|---|
@@ -224,7 +234,7 @@ kicad-happy 全部保留（硬件领域技能，不抢本流程的槽）。
 | `ce-debug`、`dispatching-parallel-agents`、`using-superpowers`、`writing-skills` | §7 轮外工具（本版 debug owner 是 `ce-debug`） |
 | `ce-compound` | **S12 沉淀 owner** |
 | `ce-doc-review` | **S1–S5 审查工具**（审查前置；关掉就没有门禁） |
-| `ce-code-review`、`ce-simplify-code`、`ce-test-browser`、`ce-commit`、`ce-handoff`、`ce-compound-refresh`、`ce-explain`、`ce-pov`、`ce-ideate`、`ce-prototype`、`ce-noslop` | §7 轮外工具 |
+| `ce-code-review`、`ce-simplify-code`、`ce-test-browser`、`ce-commit`、`ce-handoff`、`ce-compound-refresh`、`ce-explain`、`ce-ideate`、`ce-prototype`、`ce-noslop` | §7 轮外工具 |
 
 `spec-kit` 的 `speckit-constitution`/`speckit-specify`/`speckit-clarify`/`speckit-plan`/`speckit-tasks`
 同样属于 §1 的 owner，不要删（§3.2 只移出 `implement`/`converge`/`taskstoissues`）。
@@ -234,15 +244,22 @@ kicad-happy 全部保留（硬件领域技能，不抢本流程的槽）。
 
 ## 4. 小改动判据（来自 ce-brainstorm，已吸收）
 
-**不是所有改动都值得跑完整流程。** 同时满足以下全部条件时，跳过 S1–S6，只跑 S7→S12：
+**不是所有改动都值得跑完整流程。** 同时满足以下全部条件时，走 **S5-lite**：
 
 - 单文件或少文件、无接口/契约变化、无跨模块影响
 - 不需要新架构决策，需求一句话能说清
 - 现有测试能覆盖，或新增测试少于 1 个用例
 
-否则从 S1 开始；**拿不准就从 S1 开始**（多问一轮的成本远低于返工）。
+**S5-lite**：跳过 S1–S4，由 `speckit-tasks mode:s5-lite` 生成只含一个 `### Task 1`
+的 `tasks.md`。有 spec/plan 就引用；没有就不读、不伪造，改为在 Task 1 内写清目标、边界、
+精确文件路径和验证命令。仍要求目标项目已有 `.specify/` 骨架，
+仍按 §2.1 跑 `ce-doc-review`（≤3 轮）→ P4 → S6（若已在独立 worktree 可跳过）→ S7→S12。
+**不得跳过 S5-lite 直接进 S7**——S7 的唯一输入是 `tasks.md`。
 
-> 走 §4 捷径也必须先通过冻结校验：只要改动触碰已冻结产物，按 §2.3 解冻重走，不能借"小改动"绕过。
+如果已有 `tasks.md` 且已冻结：先按 §2.3 执行 `解冻 S5`（或 `解冻 P4`），再追加单任务并重走审查+P4；
+不得直接改冻结文件。
+
+否则从 S1 开始；**拿不准就从 S1 开始**（多问一轮的成本远低于返工）。
 
 ## 5. 状态文件
 
@@ -290,7 +307,8 @@ updated: 2026-10-16
 
 ## 8. 为什么没有 "S7 细化"（设计记录）
 
-本版**刻意删除了** #5/#6 的 S7（`writing-plans` → `exec-plan.md`）。原因与约束：
+本版**刻意删除了** #5/#6 的 S7（`writing-plans` → `exec-plan.md`）；
+原 S8「执行」重编号为 **S7**。原因与约束：
 
 - 旧版的 `exec-plan.md` 与 `tasks.md` 任务范围完全一致（同一个项目里是同一批 127 个 T-ID），
   只多出 2–5 分钟步骤；实际产出里还夹了三块纯复述（AC 覆盖表、文件结构树、Global Constraints），

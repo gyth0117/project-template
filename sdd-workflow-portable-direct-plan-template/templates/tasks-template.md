@@ -11,7 +11,11 @@ description: "Executable plan template — tasks.md IS the SDD plan (no separate
 
 **Input**: `spec.md`、`plan.md`、`research.md`、`data-model.md`、`contracts/`
 
-**Prerequisites**: `plan.md`（必需）、`spec.md`（必需）；P3 就是对本文件的人工批准。
+**Prerequisites**:
+- 普通 S5：`plan.md`、`spec.md` 必需。
+- S5-lite：允许两者不存在；Task 1 内联目标、边界、文件路径和验证命令即可。
+
+P4 就是对本文件的人工批准。
 
 **Plan contract（硬性）**：
 
@@ -19,7 +23,7 @@ description: "Executable plan template — tasks.md IS the SDD plan (no separate
 - 每个任务带 `**Task ID:** Txxx`，保留 spec-kit 的追溯编号。
 - 禁止占位写法：`TBD` / `TODO` / "稍后补" / "加适当错误处理" / "类似 Task N"。
 - 每个任务必须有**精确文件路径**与**可直接运行的验证命令**。
-- `##` 级标题可以出现在任务之间（阶段分隔）或文件末尾（依赖图/AC/P3）；`### Task N` 之间不要插别的 `###` 标题。
+- `##` 级标题可以出现在任务之间（阶段分隔）或文件末尾（依赖图/AC/P4）；`### Task N` 之间不要插别的 `###` 标题。
 
 ## Global Constraints
 
@@ -111,9 +115,9 @@ Expected: <exact result>
 |---|---|---|
 | [AC-x.y] | Task a - Task b | unit / mock / dut |
 
-## P3 Gate
+## P4 Gate
 
-**P3 = 对本 `tasks.md` 的人工批准，必须发生在 S6 / Task 1 之前。**
+**P4 = 对本 `tasks.md` 的人工批准，必须发生在 S6 / Task 1 之前。**
 
 批准前确认：每个任务都有精确文件路径、可运行的 `Verify` 命令、无占位写法；
 `tasks.md` 是**唯一**计划文档（不存在 `exec-plan.md`）。

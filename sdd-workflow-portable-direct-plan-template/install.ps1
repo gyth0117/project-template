@@ -3,8 +3,9 @@
     SDD 工作流（#9，自带技能 · 直出执行计划）安装器：把 vendor/ 里的技能装进目标项目，可在没装插件的机器上直接用。
 
 .DESCRIPTION
-    与 #6 的区别：**删掉 S7「细化」**。S5 的 tasks.md 直接就是执行计划，不再产生 exec-plan.md；
-    S1–S5 每阶段加 ce-doc-review（≤3 轮）与 .sdd/artifacts.yaml 冻结台账。
+    与 #6 的区别：**删掉 S7「细化」，原 S8 执行重编号为 S7**。S5 的 tasks.md 直接就是执行计划，
+    不再产生 exec-plan.md；S1–S5 每阶段加 ce-doc-review（≤3 轮）与 .sdd/artifacts.yaml 冻结台账。
+    **完整 S1–S12 流程必须加 -SpecKit**；不带时只安装 superpowers / CE 技能副本，不能启动 SDD 阶段。
 
     装什么：
       1. vendor/superpowers/skills/*            (12 个) -> <Target>/.agents/skills/
@@ -18,7 +19,7 @@
          tasks-template（plan-block 格式），并把 3 个与 superpowers 冲突的 speckit-* 技能
          移到 .sdd/disabled-skills/（不在技能根下，不会被加载，可恢复）
 
-    冲突处理：本版自带技能，若**该机器同时装了** superpowers / compound-engineering 插件，
+    冲突处理：本版自带技能，若**该机器启用了** superpowers / compound-engineering 中任一插件，
     会出现两份同名技能，需按 WORKFLOW.md §3.1 在插件 UI 里逐个关掉（安装器会检测并提醒）。
 
 .EXAMPLE
@@ -110,8 +111,24 @@ $disableList = @()
 if ($workflow -match '(?s)<!--\s*disable-list:\s*(.*?)\s*-->') {
     $disableList = $Matches[1] -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }
 }
-$pluginsPresent = @(Get-ChildItem (Join-Path $env:USERPROFILE '.codex\plugins\cache\openai-api-curated') -Directory -ErrorAction SilentlyContinue).Count -gt 0 -or
-                   @(Get-ChildItem (Join-Path $env:USERPROFILE '.codex\plugins\cache\compound-engineering-plugin') -Directory -ErrorAction SilentlyContinue).Count -gt 0
+function Get-PluginState {
+    param([string]$PluginId)
+    $configFile = Join-Path $env:USERPROFILE '.codex\config.toml'
+    if (-not (Test-Path -LiteralPath $configFile)) { return 'unknown' }
+    $configText = [IO.File]::ReadAllText($configFile)
+    $pattern = '(?ms)^\[plugins\."' + [regex]::Escape($PluginId) + '"\]\s*(.*?)(?=^\[|\z)'
+    if ($configText -notmatch $pattern) { return 'unknown' }
+    if ($Matches[1] -match '(?mi)^\s*enabled\s*=\s*false\s*$') { return 'disabled' }
+    return 'enabled'
+}
+
+$superpowersCached = Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.codex\plugins\cache\openai-api-curated\superpowers')
+$ceCached = Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.codex\plugins\cache\compound-engineering-plugin\compound-engineering')
+$superpowersState = Get-PluginState 'superpowers@openai-api-curated'
+$ceState = Get-PluginState 'compound-engineering@compound-engineering-plugin'
+$superpowersPresent = $superpowersCached -and $superpowersState -ne 'disabled'
+$cePresent = $ceCached -and $ceState -ne 'disabled'
+$pluginsPresent = $superpowersPresent -or $cePresent
 
 # ---- AGENTS.md 路由段落（幂等；.NET 写，无 BOM）----
 $agentsFile = Join-Path $dst 'AGENTS.md'
@@ -127,17 +144,28 @@ $block = @"
 也不要把某个阶段的技能名凭记忆写出来——去 WORKFLOW.md §1 查。
 
 本项目技能是**装的副本**（自带，不依赖全局插件）：superpowers 12 + CE 14 + sdd-router。
-若这台机器同时装了这些插件，同名技能会出现两份，按 WORKFLOW.md §3.1 在插件 UI 里关掉。
+完整 S1–S12 要求安装时使用 ``-SpecKit``；未带该参数时不要启动 SDD 阶段。
+若这台机器启用了任一对应插件，同名技能会出现两份，按 WORKFLOW.md §3.1 在插件 UI 里关掉。
 **S5 的 `tasks.md` 就是执行计划**（`### Task N` 块）；禁止创建 `exec-plan.md` 或第二份计划。
 S1–S5 每阶段先跑 `ce-doc-review`（≤3 轮）再进人工门禁：P1=S1、P2=S2、P3=S3、P4=S5，S4 无人工门禁。
 审查 pass 后按 `.sdd/artifacts.yaml` 冻结；冻结产物被改动时 router 必须停下。
 <!-- sdd-router:end -->
 "@
-if ((Test-Path -LiteralPath $agentsFile) -and (Select-String -LiteralPath $agentsFile -SimpleMatch $marker -Quiet)) {
-    Write-Host '[SDD] AGENTS.md 已含路由段落，跳过'
+if (Test-Path -LiteralPath $agentsFile) {
+    $agentsText = [IO.File]::ReadAllText($agentsFile)
+    $pattern = '(?s)<!-- sdd-router:begin -->.*?<!-- sdd-router:end -->'
+    if ($agentsText -match $pattern) {
+        $updated = [regex]::Replace($agentsText, $pattern, $block.Trim())
+        [IO.File]::WriteAllText($agentsFile, $updated, (New-Object Text.UTF8Encoding($false)))
+        Write-Host "[SDD] 已更新路由段落: $agentsFile"
+    }
+    else {
+        [IO.File]::AppendAllText($agentsFile, $block, (New-Object Text.UTF8Encoding($false)))
+        Write-Host "[SDD] 已写入路由段落: $agentsFile"
+    }
 }
 else {
-    [IO.File]::AppendAllText($agentsFile, $block, (New-Object Text.UTF8Encoding($false)))
+    [IO.File]::WriteAllText($agentsFile, $block.Trim(), (New-Object Text.UTF8Encoding($false)))
     Write-Host "[SDD] 已写入路由段落: $agentsFile"
 }
 
@@ -149,6 +177,9 @@ if ($SpecKit) {
     Push-Location $dst
     try {
         specify init --here --force --non-interactive --integration codex --integration-options="--skills"
+        if ($LASTEXITCODE -ne 0) {
+            throw "specify init 失败（退出码 $LASTEXITCODE）；修复 spec-kit CLI 后重跑 -SpecKit"
+        }
     }
     finally { Pop-Location }
 
@@ -190,20 +221,23 @@ Write-Host "目标      : $dst"
 Write-Host "技能      : 本次复制 $copied 个 + sdd-router，当前 .agents/skills/ 共 $installed 个"
 Write-Host '阶段契约  : .sdd/WORKFLOW.md'
 Write-Host '批准台账  : .sdd/artifacts.yaml'
-Write-Host '计划      : S5 的 tasks.md 即执行计划（无 S7 / 无 exec-plan.md）'
+Write-Host '计划      : S5 的 tasks.md 即执行计划（无 S7 细化 / 无 exec-plan.md；原 S8 执行 = S7）'
 Write-Host '产物目录  : specs/  solutions/'
-if (-not $SpecKit) { Write-Host 'spec-kit  : 未安装（需要时加 -SpecKit）' }
+if (-not $SpecKit) { Write-Host 'spec-kit  : 未安装；仅技能副本可用，完整 S1–S12 必须重跑并加 -SpecKit' }
 Write-Host ''
 if ($pluginsPresent) {
-    Write-Host '注意：本机装有 superpowers / compound-engineering 插件，同名技能会有两份。'
+    $which = @()
+    if ($superpowersPresent) { $which += 'superpowers' }
+    if ($cePresent) { $which += 'compound-engineering' }
+    Write-Host "注意：本机检测到已启用的 $($which -join ' / ') 插件缓存，本版自带同名技能，会有两份。"
     if ($disableList.Count -gt 0) {
-        Write-Host "请在插件 UI 里逐个关掉这 $($disableList.Count) 个（理由见 .sdd/WORKFLOW.md §3.1）："
+        Write-Host "请在插件 UI 里按 §3.1 逐个关掉下面这些（只关你实际启用的插件对应的项）："
         $disableList | ForEach-Object { Write-Host "    $_" }
     }
     Write-Host '  或者干脆整插件关掉（本机已有项目级副本，不会缺技能）。'
 }
 else {
-    Write-Host '本机没装那两个插件，无需处理冲突——自带技能已够用。'
+    Write-Host '未检测到已启用的对应插件缓存，无需处理冲突——自带技能已够用。'
 }
 Write-Host ''
 Write-Host '然后在本项目里说「走 SDD 流程」'

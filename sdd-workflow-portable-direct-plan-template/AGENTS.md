@@ -1,7 +1,8 @@
 # SDD 工作流（#9，自带技能 · 直出执行计划，Codex 入口）
 
 本目录是 **spec-kit + superpowers + compound-engineering 三合一**工作流的**自带技能版**载荷。
-与 #6 的唯一区别：**删除 S7「细化」**，`tasks.md` 在 S5 就直接写成执行计划，不存在 `exec-plan.md`。
+与 #6 的主要区别：**删除 S7「细化」，原 S8 执行重编号为 S7**；`tasks.md` 在 S5 就直接写成执行计划，
+不存在 `exec-plan.md`。
 
 工程细节以 `README.md` 为准；阶段契约以 `WORKFLOW.md` 为准。
 
@@ -15,7 +16,7 @@
    标题下有 `**Files:**`、`**Interfaces:**`、2–5 分钟步骤、`**Verify:**` 命令。
    `task-brief` 只认 `Task <整数>`，用 spec-kit 旧的 `- [ ] T001` 格式会切不出任务。
 4. **同槽位技能唯一**：本版不带冲突技能（superpowers 12 + CE 14）；debug 槽只留 `ce-debug`。
-   若目标机器另外装了插件，按 `WORKFLOW.md` §3.1 在插件 UI 里关掉同槽技能。
+   若目标机器另外启用了插件，按 `WORKFLOW.md` §3.1 在插件 UI 里关掉同槽技能。
 5. **一次一步**：除 S7 内部子循环（S8/S9/S10）外，不替用户连跑多阶段；P1/P2/P3/P4/S11 是人工裁决点。
 6. **本地修改要申报**：`speckit-tasks` 技能、tasks 模板、`task-brief` 都是本版改过的；
    改它们时同步 `THIRD-PARTY-NOTICES.md` 的"本地修改"表。
@@ -32,6 +33,8 @@ $tpl = 'D:\01_lixuan\01_AI\00_Project_Template\sdd-workflow-portable-direct-plan
 & "$tpl\install.ps1" -Target D:\projects\my_proj -SpecKit
 & "$tpl\install.ps1" -Target D:\projects\my_proj -SpecKit -Force   # 更新副本后用
 ```
+
+`-SpecKit` 是完整 SDD 流程的必需参数；不带时只安装 superpowers / CE 技能副本，不能启动 S1–S12。
 
 安装后目标项目布局：
 

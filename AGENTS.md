@@ -23,7 +23,9 @@
    `openai-api-curated/superpowers/` 与 `compound-engineering-plugin/compound-engineering/`，
    且 `~/.codex/config.toml` 里对应 `[plugins."…"]` 的 `enabled` 不是 `false`。
 **两者齐备 → 推荐 `#5`**（零复制，技能跟全局插件走）；**任一缺失 → 推荐 `#6`**（自带技能，可移植）。
-`#9` 也是自带技能（环境结论同 `#6`），区别是删掉 S7、`tasks.md` 直接当执行计划；待实跑验证后再作为默认。
+`#9` 也是自带技能（环境结论同 `#6`），区别是删掉 S7 细化（原 S8 执行重编号为 S7）、
+`tasks.md` 直接当执行计划；完整流程必须先 `install.ps1 -SpecKit` 且存在 `.specify/`，
+否则不得启动 S1–S12；待实跑验证后再作为默认。
 7. **`#7 scripthub-template` 是技能载荷**（拷贝式）：落地 = 把 `SKILL.md` + `reference/` 拷到目标平台的
    技能目录；**不要装给 Codex**（会与 `#5`/`#6` 的技能互相命中）。驱动时以 `SKILL.md` 为入口，
    其中 §4 是私有协议 guideline 的唯一登记处。

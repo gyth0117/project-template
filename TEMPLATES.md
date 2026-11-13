@@ -76,7 +76,7 @@
 3. 命中 #4 → 读 `spec-kit-template/README.md`（上游原版；别与 #2/#3 混用同一 feature）。
 4. 命中 #5 → 读 `sdd-workflow-template/README.md`（含阶段契约 `WORKFLOW.md`；依赖 #4 的 CLI）。
 5. 命中 #6 → 读 `sdd-workflow-portable-template/README.md`（自带技能版；先确认是"要移植到没装插件的机器"）。
-6. 命中 #9 → 读 `sdd-workflow-portable-direct-plan-template/README.md`（自带技能 + 单计划；先确认用户接受"P3 审执行步骤"）。
+6. 命中 #9 → 读 `sdd-workflow-portable-direct-plan-template/README.md`（自带技能 + 单计划；先确认用户接受"P4 审执行步骤"）。
 7. 命中 #7 → 读 `scripthub-template/README.md` + `SKILL.md`（**技能载荷**，不是项目骨架；也不要装给 Codex）。
 8. 命中 #2/#3 → 先按下表选一个，再只读该模板的 `README.md`（必要时读模板内 `AGENTS.md`）。
 9. 全部未命中 → 直接告诉用户"当前没有匹配模板"，说明最接近的选项，不要硬套。
@@ -85,7 +85,8 @@
 > `openai-api-curated/superpowers/` 与 `compound-engineering-plugin/compound-engineering/`，
 > 且 `~/.codex/config.toml` 里两个 `[plugins."…"]` 的 `enabled` 不为 `false`。
 > **齐备 → `#5`**（零复制，技能跟上游更新）；**任一缺失 → `#6`**（自带技能，可移植）。
-> `#9` 也是自带技能，环境结论与 `#6` 相同；区别只在阶段结构（`tasks.md` 即执行计划）。
+> `#9` 也是自带技能，环境结论与 `#6` 相同；核心区别是阶段结构（`tasks.md` 即执行计划），
+> 另有 S1-S5 审查/冻结与门禁重排。
 
 | 选型问题 | 选 #2 universal | 选 #3 fusion |
 |---|---|---|
@@ -117,7 +118,7 @@
 > 且 #6 与 #5 的阶段表/产物布局**完全相同**，同一个项目混用两套安装器会互相覆盖契约。
 >
 > `[建议]` 如果你已经确认"`tasks.md` 就该是执行计划"（不再单独产 `exec-plan.md`），选 #9。
-> `[反对意见]` P3 的评审对象从 30 KB 变成 ~70 KB；#9 的阶段号与 #5/#6 不兼容（S7 含义不同），
+> `[反对意见]` P4 的评审对象从 30 KB 变成 ~70 KB；#9 的阶段号与 #5/#6 不兼容（S7 含义不同），
 > `.sdd/state.yaml` 不能混用；`vendor/` 仍是 2026-10-16 快照。它目前**还没经过一次真实项目验证**。
 
 ---
@@ -264,16 +265,16 @@ D:\01_lixuan\01_AI\00_Project_Template\universal-workflow-template\install.ps1 `
 
 | 项 | 内容 |
 |---|---|
-| 定位 | **#6 的单计划版**：删掉 S7「细化」，S5 的 `tasks.md` 直接写成执行计划（`### Task N:` 块），S7 直接执行 |
-| 类型 | 安装式模板（**自带技能**）—— `install.ps1` 装 12 个 superpowers + 14 个 CE + `sdd-router`；`-SpecKit` 时再覆盖 `speckit-tasks` 技能与 `.specify/templates/overrides/tasks-template.md` |
+| 定位 | **#6 的单计划版**：删掉 S7「细化」，原 S8 执行重编号为 S7；S5 的 `tasks.md` 直接写成执行计划（`### Task N:` 块），S7 直接执行 |
+| 类型 | 安装式模板（**自带技能**）—— `install.ps1` 装 12 个 superpowers + 14 个 CE + `sdd-router`；**完整流程必须加 `-SpecKit`**，再覆盖 `speckit-tasks` 技能与 `.specify/templates/overrides/tasks-template.md` |
 | 阶段表 | S1 澄清(审查→P1) → S2 章程(审查→P2) → S3 规格(审查→P3) → S4 技术计划(审查→冻结，无人工门禁) → S5 执行计划(审查→P4) → S6 worktree → S7 执行（内含 S8 TDD / S9 评审 / S10 验证）→ S11 收尾 → S12 沉淀 |
-| 与 #6 的区别 | ① 删除 S7 与 `exec-plan.md`；② `tasks.md` 改为 `### Task <整数>:` + `## Global Constraints`；③ 不打包 `writing-plans`；④ `task-brief` 增加 `##` 级标题边界补丁；⑤ S1–S5 加 `ce-doc-review`（默认 persona，≤3 轮）与 `.sdd/artifacts.yaml` 冻结台账 |
+| 与 #6 的区别 | ① 删除 S7 细化（原 S8 执行重编号为 S7）与 `exec-plan.md`；② `tasks.md` 改为 `### Task <整数>:` + `## Global Constraints`；③ 不打包 `writing-plans`；④ `task-brief` 增加 `##` 级标题边界补丁；⑤ S1–S5 加 `ce-doc-review`（默认 persona，≤3 轮）与 `.sdd/artifacts.yaml` 冻结台账 |
 | 为什么合并 | 实测项目里 `tasks.md` 与 `exec-plan.md` 是同一批 127 个 T-ID，后者只多步骤 + 三块复述（AC 表、文件树、Global Constraints）；两份必然漂移 |
 | 代价 | P4 评审对象从 30 KB 变 ~70 KB；阶段号/门禁号与 #5/#6 **不兼容**（S7 含义不同，P2/P3/P4 重新分配）；审查最多 3 轮会增加时间；`vendor/` 仍会过期 |
 | 机器契约 | `task-brief` 只认 `^#+\s+Task\s+<整数>`；spec-kit 旧的 `- [ ] T001` 格式会切不出任务 |
-| 安装后布局 | `.agents/skills/{12+14+router}`、`.agents/skills/speckit-tasks/`（覆盖）、`.specify/templates/overrides/tasks-template.md`、`.sdd/{WORKFLOW.md,THIRD-PARTY-NOTICES.md,artifacts.yaml,scripts/artifact-hash.ps1}`、`AGENTS.md` 路由段 |
+| 安装后布局 | **基础 27 个技能**（12 superpowers + 14 CE + router）；`-SpecKit` 另加 `speckit-*` owner（具体数量随 spec-kit 版本），并把 3 个硬冲突技能移入 `.sdd/disabled-skills/`。另有 `.specify/templates/overrides/tasks-template.md`、`.sdd/{WORKFLOW.md,THIRD-PARTY-NOTICES.md,artifacts.yaml,scripts/artifact-hash.ps1}`、`AGENTS.md` 路由段 |
 | 验证状态 | ⏳ **待用户在新项目跑通一次后确认**；通过前不要把 #5/#6 标记为 obsolete |
-| 版本 | 1.1.0（2026-11-14）：S1–S5 审查循环 + 冻结台账；P1=S1、P2=S2、P3=S3、P4=S5；S4 仅审查冻结。1.0.0 为 #6 fork 基线 |
+| 版本 | 1.1.1（2026-11-14）：修正跨文件门禁编号、S5-lite、冻结台账示例与安装器插件检测的一致性。1.1.0 引入 S1–S5 审查循环 + 冻结台账；P1=S1、P2=S2、P3=S3、P4=S5；S4 仅审查冻结。1.0.0 为 #6 fork 基线 |
 
 ---
 

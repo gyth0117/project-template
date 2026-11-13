@@ -9,12 +9,15 @@ description: SDD 工作流总路由（#9，spec-kit + superpowers + CE 三合一
 
 ## 每次触发的固定动作
 
-1. **读契约**：读 `<Target>/.sdd/WORKFLOW.md`（找不到就报错停止，不要凭记忆复述流程）。
+1. **读契约**：读 `<Target>/.sdd/WORKFLOW.md`（找不到就报错停止，不要凭记忆复述流程）；
+   若 `<Target>/.specify/` 不存在，停止并要求重跑 `install.ps1 -SpecKit`，不得启动阶段。
 2. **读状态**：读 `<Target>/.sdd/state.yaml` 与 `<Target>/.sdd/artifacts.yaml`
    （不存在则视为新工作流 / 空台账）。
 3. **验冻结**：重算所有已冻结产物的归一化 SHA-256；任一不匹配 → 立刻停，
    报"期望/实际 + 所属门禁 + 解冻方法"。
 4. **分流**：按 WORKFLOW.md §4 小改动判据；走捷径也必须先做第 3 步。
+   走 §4 时必须调用 `speckit-tasks mode:s5-lite output:<feature-dir>/tasks.md`
+   （单任务 `tasks.md` + 审查 + P4），**不得直接进 S7**。
 5. **定位阶段**：`state.stage` → WORKFLOW.md §1 的阶段与唯一 owner。
 6. **校验门禁**：P1/P2/P3/P4 与 S11 是人工裁决点；必须拿到明确措辞（见下），未裁决不得推进。
 7. **调度**：把控制权交给该阶段 owner；完成后按 §2.1 做审查/冻结，再更新 state。
@@ -32,7 +35,8 @@ description: SDD 工作流总路由（#9，spec-kit + superpowers + CE 三合一
    - 文档类型：S1/S2/S3 = `requirements`；S4/S5 = `plan`。
    - 把已冻结的上游产物路径作为上下文：
      S1 无；S2 给 design；S3 给 design+constitution；
-     S4 给 design+constitution+spec；S5 给 design+constitution+spec+plan。
+     S4 给 design+constitution+spec；S5 正常模式给 design+constitution+spec+plan；
+     S5-lite 只给实际存在的已冻结产物，缺 spec/plan 时不得传不存在的路径。
 3. **判定**：`severity ∈ {P0,P1}` 且 `confidence ≥ 75` → 不 pass；
    P2/P3 或 confidence 50 只记录，不阻塞。
 4. **落盘**：把返回的结构化结果写到
@@ -43,8 +47,9 @@ description: SDD 工作流总路由（#9，spec-kit + superpowers + CE 三合一
    （放宽 / 缩小范围 / 增加预算）。
 7. **人工门禁**：S1→P1、S2→P2、S3→P3、S5→P4；S4 无人工门禁。
    审查未 pass 前**不得**递交 P 门禁。
-8. **冻结**：按 WORKFLOW.md §2.2 写 `artifacts.yaml`；冻结哈希必须同时等于
-   "审查通过时哈希"与"人工批准时哈希"。
+8. **冻结**：按 WORKFLOW.md §2.2 写 `artifacts.yaml`。
+   S1/S2/S3/S5：冻结哈希 = `review.sha256` = `human.sha256`；
+   S4：`human: null`，冻结哈希 = `review.sha256`。
 
 ### 门禁批准
 
@@ -58,8 +63,8 @@ description: SDD 工作流总路由（#9，spec-kit + superpowers + CE 三合一
 
 - 哈希口径见 WORKFLOW.md §2.2：UTF-8、CRLF→LF、去行尾空白、单结尾换行，SHA-256 小写十六进制。
 - 计算/复核统一用 `.sdd/scripts/artifact-hash.ps1 -Path <artifact>`。
-- `解冻 P<N>` / `解冻 S<N>`：清除该门禁及之后的所有批准，`state.stage` 回退，
-  理由写入 `artifacts.yaml` 的 `history`。
+- `解冻 P<N>` / `解冻 S<N>`：清除该产物及**所有下游产物**的 `review/human/frozen`，
+  `state.stage` 回退，理由写入 `artifacts.yaml` 的 `history`。
 - 用户只改了文件却没说话：第 3 步会检测到不匹配，停并提示"解冻或还原"。
 - §4 小改动也要先验冻结；触碰已冻结产物就按解冻流程走。
 

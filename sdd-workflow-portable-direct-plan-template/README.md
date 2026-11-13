@@ -1,8 +1,8 @@
 # SDD 工作流（#9）— 自带技能 · `tasks.md` 即执行计划
 
-从 [#6](../sdd-workflow-portable-template/README.md) fork，**只改一件事**：
+从 [#6](../sdd-workflow-portable-template/README.md) fork，**主要改动**：
 
-> **删掉 S7「细化」**：不再产生 `exec-plan.md`。
+> **删掉 S7「细化」，原 S8 执行重编号为 S7**：不再产生 `exec-plan.md`。
 > **S5 直接产出执行计划**：`tasks.md` 的每个任务就是 `### Task N:` 块，含精确文件路径、接口、
 > 2–5 分钟步骤与验证命令；S7 执行阶段直接读它。
 
@@ -40,7 +40,9 @@ sdd-workflow-portable-direct-plan-template/
 ## 依赖
 
 - **不需要** Codex 插件（本版存在的理由）
-- `-SpecKit` 需要 [#4 spec-kit-template](../spec-kit-template/README.md) 装出的 `specify` CLI
+- **完整 S1–S12 流程必须使用 `-SpecKit`**，并需要
+  [#4 spec-kit-template](../spec-kit-template/README.md) 装出的 `specify` CLI；不带该参数只安装
+  superpowers / CE 技能副本，不能启动 S1–S12
 - 目标项目应是 **git 仓库**（S6 隔离与 S11 收尾都依赖 git）
 
 ## 安装
@@ -82,7 +84,8 @@ S0 分流 → S1 澄清(审查→P1) → S2 章程(审查→P2) → S3 规格(�
 → S11 收尾(人工选) → S12 沉淀
 ```
 
-小改动不该跑全流程：`WORKFLOW.md` §4 给了判据，满足时跳过 S1–S6，只跑 S7→S12。
+小改动不该跑全流程：`WORKFLOW.md` §4 给了判据，满足时走 **S5-lite**
+（跳过 S1–S4，由 `speckit-tasks mode:s5-lite` 生成单任务 `tasks.md` → 审查 → P4 → S6 → S7→S12）。
 
 ## S1–S5 的审查与冻结
 
@@ -95,7 +98,7 @@ S0 分流 → S1 澄清(审查→P1) → S2 章程(审查→P2) → S3 规格(�
 - 冻结记录在 `.sdd/artifacts.yaml`（归一化 SHA-256，用
   `.sdd/scripts/artifact-hash.ps1 -Path <artifact>` 计算）；router 每次调度前校验，
   任一冻结产物被改动就停。
-- 解冻用 `解冻 P<N>` / `解冻 S<N>`，会级联清掉下游批准。
+- 解冻用 `解冻 P<N>` / `解冻 S<N>`，会级联清除下游的 `review/human/frozen` 并回退阶段。
 
 ## 已知边界
 
@@ -110,6 +113,10 @@ S0 分流 → S1 澄清(审查→P1) → S2 章程(审查→P2) → S3 规格(�
 
 ## 版本
 
-- 1.0.0（2026-11-05）：从 #6 fork；删除 S7，S5 直出执行计划；覆盖 `speckit-tasks` 与 tasks 模板；
-  `task-brief` 增加 level-2 边界补丁；`writing-plans` 不再打包
+- 1.1.1（2026-11-14）：修正跨文件门禁编号、S5-lite、冻结台账示例与安装器插件检测的一致性
+- 1.1.0（2026-11-14）：S1–S5 审查循环（`ce-doc-review` 默认 persona，≤3 轮）+
+  `.sdd/artifacts.yaml` 冻结台账；P1=S1、P2=S2、P3=S3、P4=S5；S4 仅审查冻结；
+  新增 `.sdd/scripts/artifact-hash.ps1`
+- 1.0.0（2026-11-05）：从 #6 fork；删除 S7 细化（原 S8 执行重编号为 S7），S5 直出执行计划；
+  覆盖 `speckit-tasks` 与 tasks 模板；`task-brief` 增加 level-2 边界补丁；`writing-plans` 不再打包
 - 上游基线：superpowers 插件 `6.3.0`、compound-engineering `3.30.5`、spec-kit `1.2.1.dev0`（经 #4）

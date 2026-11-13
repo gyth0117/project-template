@@ -14,7 +14,7 @@
 | 文件 | 修改 | 原因 |
 |---|---|---|
 | `vendor/superpowers/skills/subagent-driven-development/scripts/task-brief` | 增加一条：`##` 级标题结束当前任务块 | 允许 `## Phase` 与尾部章节存在，而不把下一阶段/依赖图带进当前任务 brief |
-| `skills/speckit-tasks/SKILL.md` | 由 checklist 格式改为 `### Task <N>:` plan-block 格式 | `task-brief` 只认 `Task <整数>` 标题；这是"tasks.md 即执行计划"的前提 |
+| `skills/speckit-tasks/SKILL.md` | 由 checklist 格式改为 `### Task <N>:` plan-block 格式，并增加 `mode:s5-lite` | `task-brief` 只认 `Task <整数>` 标题；S5-lite 允许小改动在缺少 spec/plan 时直接生成单任务计划 |
 | `templates/tasks-template.md` | 新增 | 通过 spec-kit 的 `.specify/templates/overrides/` 优先级 1 覆盖上游模板 |
 
 **快照信息**（`[事实]` 入库时记录，升级时请一并更新）：

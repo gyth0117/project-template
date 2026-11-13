@@ -16,6 +16,21 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
+## S5-lite Mode
+
+If `$ARGUMENTS` contains `mode:s5-lite`, use this section instead of the normal document-driven outline:
+
+1. Treat missing `spec.md` / `plan.md` as expected, not as an error. Never invent their paths or contents.
+2. Use the explicit `output:<path>` from the router as the target `tasks.md`. The project must still have
+   the `.specify/` structure, but no existing feature documents are required.
+3. If `.specify/scripts/powershell/setup-tasks.ps1 -Json` cannot resolve a feature or template, skip it and
+   use the installed override template; this fallback is valid only in S5-lite mode.
+4. Generate exactly one `### Task 1:` block containing the inline goal, precise files, interfaces,
+   2-5 minute steps, `**Verify:**`, and acceptance criterion. Include `## Global Constraints` with any
+   constitution constraints that actually exist, plus the user-provided boundaries.
+5. Do not generate user-story phases, a dependency graph, or any other document. Stop after `tasks.md`
+   and hand control back to the router for `ce-doc-review`.
+
 ## Pre-Execution Checks
 
 **Check for extension hooks (before tasks generation)**:
@@ -57,7 +72,8 @@ You **MUST** consider the user input before proceeding (if not empty).
 1. **Setup**: Run `.specify/scripts/powershell/setup-tasks.ps1 -Json` from repo root and parse FEATURE_DIR, TASKS_TEMPLATE_CONTENT, TASKS_TEMPLATE, and AVAILABLE_DOCS list. `FEATURE_DIR` and `TASKS_TEMPLATE` must be absolute paths when provided. `AVAILABLE_DOCS` is a list of document names/relative paths available under `FEATURE_DIR` (for example `research.md` or `contracts/`). For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
 
 2. **Load design documents**: Read from FEATURE_DIR:
-   - **Required**: plan.md (tech stack, libraries, structure), spec.md (user stories with priorities)
+   - **Required in normal mode**: plan.md (tech stack, libraries, structure), spec.md (user stories with priorities)
+   - **S5-lite exception**: both may be absent; use only the router's inline task and documents that exist
    - **Optional**: data-model.md (entities), contracts/ (interface contracts), research.md (decisions), quickstart.md (test scenarios)
    - **IF EXISTS**: Load `.specify/memory/constitution.md` for project principles and governance constraints
    - Note: Not all projects have all documents. Generate tasks based on what's available.
@@ -124,11 +140,9 @@ Check if `.specify/extensions.yml` exists in the project root.
 ## Completion Report
 
 Output path to generated tasks.md and summary:
-- Total task count
-- Task count per user story
-- Parallel opportunities identified
-- Independent test criteria for each story
-- Suggested MVP scope (typically just User Story 1)
+- Normal mode: total task count, task count per user story, parallel opportunities, independent test criteria
+  for each story, suggested MVP scope.
+- S5-lite: exactly one Task 1, its file paths, its Verify command, and the actual output path.
 - Format validation: Confirm every task is a `### Task <integer>:` block with Task ID, Files, Interfaces, steps and a Verify command
 
 Context for task generation: $ARGUMENTS
@@ -137,7 +151,8 @@ The tasks.md should be immediately executable - each task must be specific enoug
 
 ## Task Generation Rules
 
-**CRITICAL**: Tasks MUST be organized by user story to enable independent implementation and testing.
+**CRITICAL**: Normal mode MUST organize tasks by user story to enable independent implementation and testing.
+**S5-lite exception**: generate exactly one `### Task 1:` and do not invent or organize user stories.
 
 **Tests are OPTIONAL**: Only generate test tasks if explicitly requested in the feature specification or if user requests TDD approach.
 
@@ -242,4 +257,5 @@ brief and breaks per-task dispatch.
 
 - [ ] tasks.md generated with `## Global Constraints` and `### Task <N>:` blocks (Task ID, Files, Interfaces, steps, Verify)
 - [ ] Extension hooks dispatched or skipped according to the rules in Mandatory Post-Execution Hooks above
-- [ ] Completion reported to user with task count, story breakdown, and MVP scope
+- [ ] Normal mode: completion reported with task count, story breakdown, and MVP scope
+- [ ] S5-lite: completion reported with exactly one task, its Files/Interfaces/Verify, and output path
