@@ -13,11 +13,11 @@
 | 阶段 | 唯一 owner 技能 | 产物 | 出口门禁 |
 |---|---|---|---|
 | S0 分流 | `sdd-router` | `.sdd/state.yaml` | §4 小改动判据 |
-| S1 澄清 | `superpowers:brainstorming` | `specs/<nnn>-<slug>/design.md` | **P1 人工确认** |
-| S2 章程 | `speckit-constitution` | `.specify/memory/constitution.md` | 每项目一次 |
-| S3 规格 | `speckit-specify`（需要时 `speckit-clarify`） | `spec.md` | **P2 人工确认** |
-| S4 技术计划 | `speckit-plan` | `plan.md` | — |
-| S5 执行计划 | `speckit-tasks` | `tasks.md`（**执行计划**：每个 `### Task N` 含文件路径、接口、2–5 分钟步骤、验证命令） | **P3 人工确认** |
+| S1 澄清 | `superpowers:brainstorming` | `specs/<nnn>-<slug>/design.md` | 审查≤3轮 → **P1** |
+| S2 章程 | `speckit-constitution` | `.specify/memory/constitution.md` | 审查≤3轮 → **P2** |
+| S3 规格 | `speckit-specify`（需要时 `speckit-clarify`） | `spec.md` | 审查≤3轮 → **P3** |
+| S4 技术计划 | `speckit-plan` | `plan.md` | 审查≤3轮（无人工门禁） |
+| S5 执行计划 | `speckit-tasks` | `tasks.md`（**执行计划**：每个 `### Task N` 含文件路径、接口、2–5 分钟步骤、验证命令） | 审查≤3轮 → **P4** |
 | S6 隔离 | `superpowers:using-git-worktrees` | worktree + 分支 | 基线测试先跑通 |
 | S7 执行 | `superpowers:subagent-driven-development` | 代码 + 每任务 ledger | 每任务两段式评审 |
 | S8 编码纪律 | `superpowers:test-driven-development` | 测试 + 实现 | RED→GREEN→REFACTOR |
@@ -52,6 +52,89 @@ S8 / S9 / S10 由 S7 内部按每任务触发，不需要人工逐步推进；�
 
 > 不要再产生第三份计划文档。若某阶段觉得 `tasks.md` 不够细，正确动作是回 S5 修 `tasks.md`，
 > 不是新开一份 `exec-plan.md`。
+
+### 2.1 S1–S5：审查 → 门禁 → 冻结
+
+每个阶段按固定顺序收尾，**不得跳过审查直接进人工门禁**：
+
+```
+阶段产物 → ce-doc-review（≤3 轮）→ [P 门禁] → 冻结
+```
+
+| 阶段 | 审查 | 人工门禁 | 冻结条件 |
+|---|---|---|---|
+| S1 `design.md` | `ce-doc-review` | P1 | 审查 pass + P1 |
+| S2 `constitution.md` | `ce-doc-review` | P2 | 审查 pass + P2 |
+| S3 `spec.md` | `ce-doc-review` | P3 | 审查 pass + P3 |
+| S4 `plan.md` | `ce-doc-review` | 无 | 审查 pass |
+| S5 `tasks.md` | `ce-doc-review` | P4 | 审查 pass + P4 |
+
+**审查规则（router 执行，不是建议）**：
+
+1. 用 `ce-doc-review mode:non-interactive <artifact>` 派一个**全新上下文 subagent**；
+   用该技能的**默认 persona 选择**（coherence + feasibility 常态，条件 persona 按信号激活），
+   **不强制 adversarial**。
+   - subagent 只拿：产物路径、上游已冻结产物路径、文档类型；**不要塞会话历史**。
+   - 文档类型：S1/S2/S3 = `requirements`；S4/S5 = `plan`。
+2. 显式给 subagent `edit authority: none`——只审不改；修改由阶段 owner 做。
+   审查前记一次产物哈希，审查后再算一次；不一致 → reviewer 改了文件，**本轮作废并停下**。
+3. 阻塞判据：`severity ∈ {P0,P1}` 且 `confidence ≥ 75`。P2/P3 或 confidence 50 只记录，不阻塞。
+4. 不 pass → 阶段 owner 修 → 下一轮；第 2/3 轮把上一轮报告作为 decision primer，避免重复提已决定的问题。
+5. **每个阶段最多 3 轮**。3 轮后仍有阻塞项 → 停下，报未解决项与每轮改动，请你裁决
+   （放宽 / 缩小范围 / 增加预算）。
+6. 审查 subagent 未完成（persona 失败、覆盖不全）**不算 pass**；在预算内重试或停下说明。
+7. 人工门禁提出修改 → 产物变了 → **必须回到审查**（消耗下一轮）；预算耗尽则停下请示。
+8. 审查报告由 router 落盘：`specs/<nnn>-<slug>/reviews/<stage>-round<N>.md`
+   （reviewer 自己不写文件）。
+
+### 2.2 批准台账 `.sdd/artifacts.yaml`
+
+`state.yaml` 只记"我在哪"；批准与冻结记在 `.sdd/artifacts.yaml`（**router 是唯一写者**）：
+
+```yaml
+schema: 1
+feature: 001-android-audio-analyzer
+artifacts:
+  design:
+    path: specs/001-android-audio-analyzer/design.md
+    stage: S1
+    gate: P1
+    review:
+      rounds: 2
+      verdict: pass
+      report: specs/001-android-audio-analyzer/reviews/S1-round2.md
+    human:
+      verdict: pass
+      at: 2026-11-14T10:00+08:00
+    frozen:
+      sha256: <normalized-sha256>
+      at: 2026-11-14T10:00+08:00
+  constitution:
+    path: .specify/memory/constitution.md
+    stage: S2
+    gate: P2
+    review: { rounds: 1, verdict: pass, report: specs/001-android-audio-analyzer/reviews/S2-round1.md }
+    human: { verdict: pass, at: 2026-11-14T10:20+08:00 }
+    frozen: { sha256: <normalized-sha256>, at: 2026-11-14T10:20+08:00 }
+```
+
+- 哈希口径：UTF-8、CRLF→LF、去行尾空白、统一单个结尾换行，再 SHA-256（小写十六进制）。
+- 计算工具：`.sdd/scripts/artifact-hash.ps1 -Path <artifact>`；POSIX 用等价的 UTF-8/LF/
+  去行尾空白归一化后 `sha256sum`。
+- 冻结哈希必须同时等于"审查通过时哈希"与"人工批准时哈希"；三者不等 → 不允许冻结。
+- router 每次调度前重算所有已冻结产物的哈希；任一不匹配 → 停，报期望/实际与所属门禁。
+- S4 无人工门禁，`human` 写 `null`；其余阶段 `human` 必须有 `verdict: pass`。
+
+### 2.3 解冻与级联失效
+
+- 改 `design.md` → 清 P1/P2/P3/P4。
+- 改 `constitution.md` → 清 P2/P3/P4。
+- 改 `spec.md` → 清 P3/P4。
+- 改 `plan.md` → 清 P4，并重开 S4 审查。
+- 改 `tasks.md` → 清 P4。
+- 只有明确指令 `解冻 P<N>` / `解冻 S<N>` 才能清记录；清完把 `state.stage` 回退到对应阶段，
+  理由写入 `history`。
+- **§4 小改动不能绕过冻结校验**：只要触碰已冻结产物，仍按本节处理。
 
 ## 3. 同槽位技能：冲突处理
 
@@ -140,7 +223,8 @@ kicad-happy 全部保留（硬件领域技能，不抢本流程的槽）。
 | `finishing-a-development-branch` | **S11 收尾 owner** |
 | `ce-debug`、`dispatching-parallel-agents`、`using-superpowers`、`writing-skills` | §7 轮外工具（本版 debug owner 是 `ce-debug`） |
 | `ce-compound` | **S12 沉淀 owner** |
-| `ce-code-review`、`ce-simplify-code`、`ce-test-browser`、`ce-commit`、`ce-handoff`、`ce-compound-refresh`、`ce-explain`、`ce-pov`、`ce-ideate`、`ce-prototype`、`ce-doc-review`、`ce-noslop` | §7 轮外工具 |
+| `ce-doc-review` | **S1–S5 审查工具**（审查前置；关掉就没有门禁） |
+| `ce-code-review`、`ce-simplify-code`、`ce-test-browser`、`ce-commit`、`ce-handoff`、`ce-compound-refresh`、`ce-explain`、`ce-pov`、`ce-ideate`、`ce-prototype`、`ce-noslop` | §7 轮外工具 |
 
 `spec-kit` 的 `speckit-constitution`/`speckit-specify`/`speckit-clarify`/`speckit-plan`/`speckit-tasks`
 同样属于 §1 的 owner，不要删（§3.2 只移出 `implement`/`converge`/`taskstoissues`）。
@@ -158,6 +242,8 @@ kicad-happy 全部保留（硬件领域技能，不抢本流程的槽）。
 
 否则从 S1 开始；**拿不准就从 S1 开始**（多问一轮的成本远低于返工）。
 
+> 走 §4 捷径也必须先通过冻结校验：只要改动触碰已冻结产物，按 §2.3 解冻重走，不能借"小改动"绕过。
+
 ## 5. 状态文件
 
 `<Target>/.sdd/state.yaml`：
@@ -171,6 +257,8 @@ updated: 2026-10-16
 ```
 
 规则：每阶段结束由 router 更新；`stage` 只前进或显式回退（回退要在会话里说明原因）。
+
+> 批准/冻结记录**不在本文件**，见 §2.2 的 `.sdd/artifacts.yaml`。
 
 ## 6. 调用方式
 
@@ -190,7 +278,9 @@ updated: 2026-10-16
 | `ce-commit` | 单次提交 |
 | `ce-handoff` | 会话交接快照 |
 | `ce-compound-refresh` | 维护/清理已沉淀经验 |
-| `ce-explain` / `ce-pov` / `ce-ideate` / `ce-prototype` / `ce-doc-review` / `ce-noslop` | 解释 / 判定 / 找想法 / 原型 / 文档评审 / 去 AI 味 |
+| `ce-explain` / `ce-pov` / `ce-ideate` / `ce-prototype` / `ce-noslop` | 解释 / 判定 / 找想法 / 原型 / 去 AI 味 |
+
+> `ce-doc-review` **不是轮外工具**：它是 S1–S5 的审查前置，见 §2.1。
 
 > 调试槽只留**一个** owner：**本工作流用 `ce-debug`**（与你在主机器上的选择一致）。
 > 代价：superpowers 的 `using-superpowers` 内部把 "Fix this bug" 路由给
@@ -206,8 +296,11 @@ updated: 2026-10-16
   只多出 2–5 分钟步骤；实际产出里还夹了三块纯复述（AC 覆盖表、文件结构树、Global Constraints），
   维护两份必然漂移。
 - 现在把"2–5 分钟步骤"下沉到 S5：`speckit-tasks` 直接产出可执行计划（`### Task N` 块），
-  P3 审的就是最终执行计划，不存在"审完再展开"的二次翻译。
-- 代价：P3 的评审对象比 #5/#6 大得多（要读步骤级细节）。这是有意用**一次评审**换**一份文档**。
+  P4 审的就是最终执行计划，不存在"审完再展开"的二次翻译。
+- 代价：P4 的评审对象比 #5/#6 大得多（要读步骤级细节）。这是有意用**一次评审**换**一份文档**。
 - `writing-plans` 不再打包。`brainstorming` 结尾那句 "invoke writing-plans" 由 §2 第 4 条覆盖。
+- S1–S5 都加了 `ce-doc-review` 审查前置（默认 persona，最多 3 轮），P1/P2/P3/P4 在审查 pass 之后才开放。
+- S4 没有人工门禁，但仍有审查 + 冻结；S1/S2/S3/S5 是"审查 + 人工门禁"双条件冻结。
+- 冻结用 `.sdd/artifacts.yaml` 记录归一化 SHA-256，不把 `sign_off` 塞进产物本身。
 
 **不要在没有同步修改 `task-brief` 输入契约的情况下把 S7 加回来**，否则会重新出现两份计划并互相漂移。

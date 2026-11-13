@@ -16,9 +16,13 @@
    `task-brief` 只认 `Task <整数>`，用 spec-kit 旧的 `- [ ] T001` 格式会切不出任务。
 4. **同槽位技能唯一**：本版不带冲突技能（superpowers 12 + CE 14）；debug 槽只留 `ce-debug`。
    若目标机器另外装了插件，按 `WORKFLOW.md` §3.1 在插件 UI 里关掉同槽技能。
-5. **一次一步**：除 S7 内部子循环（S8/S9/S10）外，不替用户连跑多阶段；P1/P2/P3/S11 是人工裁决点。
+5. **一次一步**：除 S7 内部子循环（S8/S9/S10）外，不替用户连跑多阶段；P1/P2/P3/P4/S11 是人工裁决点。
 6. **本地修改要申报**：`speckit-tasks` 技能、tasks 模板、`task-brief` 都是本版改过的；
    改它们时同步 `THIRD-PARTY-NOTICES.md` 的"本地修改"表。
+7. **S1–S5 审查与冻结**：每阶段先跑 `ce-doc-review mode:non-interactive`（默认 persona，≤3 轮），
+   阻塞项为 `P0/P1` 且 `confidence ≥75`；审查 pass 后才允许 P 门禁。
+   P1=S1、P2=S2、P3=S3、P4=S5；S4 无人工门禁。冻结记录在 `.sdd/artifacts.yaml`，
+   哈希用 `.sdd/scripts/artifact-hash.ps1` 计算；router 每次调度前校验，不匹配必须停。
 
 ## 部署到新项目（不要直接改本模板）
 
@@ -37,6 +41,8 @@ $tpl = 'D:\01_lixuan\01_AI\00_Project_Template\sdd-workflow-portable-direct-plan
 <Target>/.specify/templates/overrides/        # -SpecKit 时写入 plan-block tasks 模板
 <Target>/.sdd/WORKFLOW.md                     # 阶段契约
 <Target>/.sdd/THIRD-PARTY-NOTICES.md          # 上游声明 + 本地修改
+<Target>/.sdd/artifacts.yaml                  # 审查/批准/冻结台账
+<Target>/.sdd/scripts/artifact-hash.ps1       # 归一化 SHA-256
 <Target>/.sdd/disabled-skills/                # -SpecKit 时移出的 3 个硬冲突技能
 <Target>/AGENTS.md                            # 追加路由段落（幂等）
 <Target>/specs/  solutions/                   # 产物目录
@@ -45,7 +51,8 @@ $tpl = 'D:\01_lixuan\01_AI\00_Project_Template\sdd-workflow-portable-direct-plan
 ## Codex 使用注意
 
 - 本版**不要求**插件启用；`.agents/skills` 是 Codex 识别的项目级能力位置。
-- **阶段号与 #5/#6 不兼容**（#9 的 S7 = 执行，#5/#6 的 S7 = 细化）。同一个项目不要混用安装器。
+- **阶段号/门禁号与 #5/#6 不兼容**（#9 的 S7 = 执行；P2=S2、P3=S3、P4=S5）。
+  同一个项目不要混用安装器。
 - 技能描述有**总预算**（`SkillMetadataBudget`）：超预算会整批丢弃技能描述，不要再往
   `.agents/skills/` 加契约里没有的技能。
 

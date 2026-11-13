@@ -56,7 +56,7 @@
 | superpowers 那套开发纪律（brainstorm / worktree / 2-5 分钟任务 / subagent 执行 / TDD / 评审 / 收尾）要原样保留 | #5 | 不改造上游文本，靠接缝覆盖（计划路径、执行模式） |
 | 三合一：spec-kit 章程→任务 + superpowers 执行纪律 + CE 沉淀 | #5 | 唯一硬冲突 `speckit-implement/converge` 已列入排除清单 |
 | 移植到没装插件的机器 / 换台电脑还要能用 / 不想依赖 marketplace 与插件开关 | #6 / #9 | 都是自带技能版；#9 另删掉了 S7 细化 |
-| 两份计划文档重复 / 想让 `tasks.md` 直接当执行计划 / P3 一次审完执行步骤 | #9 | 从 #6 fork；`tasks.md` 用 `### Task N:` 块，S7 直接执行；需 `-SpecKit` |
+| 两份计划文档重复 / 想让 `tasks.md` 直接当执行计划 / P4 一次审完执行步骤 | #9 | 从 #6 fork；`tasks.md` 用 `### Task N:` 块，S7 直接执行；需 `-SpecKit` |
 | 写个小脚本 / 单文件工具 / 简单应用，不想走重流程 | #7 | 七步轻量流程；#5/#6 在这种 case 上太重 |
 | 脚本库、有没有现成脚本、可复用比例、lessonlearnt、经验沉淀、知识沉淀 | #7 | `index.md` 检索 + `lessonlearnt.md` 两级索引 |
 | 纯沙盒环境（没 git、不能装任何工具）下的脚本开发与版本管理 | #7 | 版本只用文件名/目录名表达，禁止调用 git |
@@ -266,14 +266,14 @@ D:\01_lixuan\01_AI\00_Project_Template\universal-workflow-template\install.ps1 `
 |---|---|
 | 定位 | **#6 的单计划版**：删掉 S7「细化」，S5 的 `tasks.md` 直接写成执行计划（`### Task N:` 块），S7 直接执行 |
 | 类型 | 安装式模板（**自带技能**）—— `install.ps1` 装 12 个 superpowers + 14 个 CE + `sdd-router`；`-SpecKit` 时再覆盖 `speckit-tasks` 技能与 `.specify/templates/overrides/tasks-template.md` |
-| 阶段表 | S1 澄清(P1) → S2 章程 → S3 规格(P2) → S4 技术计划 → S5 执行计划(P3) → S6 worktree → S7 执行（内含 S8 TDD / S9 评审 / S10 验证）→ S11 收尾 → S12 沉淀 |
-| 与 #6 的区别 | ① 删除 S7 与 `exec-plan.md`；② `tasks.md` 改为 `### Task <整数>:` + `## Global Constraints`；③ 不打包 `writing-plans`；④ `task-brief` 增加 `##` 级标题边界补丁 |
+| 阶段表 | S1 澄清(审查→P1) → S2 章程(审查→P2) → S3 规格(审查→P3) → S4 技术计划(审查→冻结，无人工门禁) → S5 执行计划(审查→P4) → S6 worktree → S7 执行（内含 S8 TDD / S9 评审 / S10 验证）→ S11 收尾 → S12 沉淀 |
+| 与 #6 的区别 | ① 删除 S7 与 `exec-plan.md`；② `tasks.md` 改为 `### Task <整数>:` + `## Global Constraints`；③ 不打包 `writing-plans`；④ `task-brief` 增加 `##` 级标题边界补丁；⑤ S1–S5 加 `ce-doc-review`（默认 persona，≤3 轮）与 `.sdd/artifacts.yaml` 冻结台账 |
 | 为什么合并 | 实测项目里 `tasks.md` 与 `exec-plan.md` 是同一批 127 个 T-ID，后者只多步骤 + 三块复述（AC 表、文件树、Global Constraints）；两份必然漂移 |
-| 代价 | P3 评审对象从 30 KB 变 ~70 KB；阶段号与 #5/#6 **不兼容**（S7 含义不同）；`vendor/` 仍会过期 |
+| 代价 | P4 评审对象从 30 KB 变 ~70 KB；阶段号/门禁号与 #5/#6 **不兼容**（S7 含义不同，P2/P3/P4 重新分配）；审查最多 3 轮会增加时间；`vendor/` 仍会过期 |
 | 机器契约 | `task-brief` 只认 `^#+\s+Task\s+<整数>`；spec-kit 旧的 `- [ ] T001` 格式会切不出任务 |
-| 安装后布局 | `.agents/skills/{12+14+router}`、`.agents/skills/speckit-tasks/`（覆盖）、`.specify/templates/overrides/tasks-template.md`、`.sdd/{WORKFLOW.md,THIRD-PARTY-NOTICES.md}`、`AGENTS.md` 路由段 |
+| 安装后布局 | `.agents/skills/{12+14+router}`、`.agents/skills/speckit-tasks/`（覆盖）、`.specify/templates/overrides/tasks-template.md`、`.sdd/{WORKFLOW.md,THIRD-PARTY-NOTICES.md,artifacts.yaml,scripts/artifact-hash.ps1}`、`AGENTS.md` 路由段 |
 | 验证状态 | ⏳ **待用户在新项目跑通一次后确认**；通过前不要把 #5/#6 标记为 obsolete |
-| 版本 | 1.0.0（2026-11-05），从 #6 fork |
+| 版本 | 1.1.0（2026-11-14）：S1–S5 审查循环 + 冻结台账；P1=S1、P2=S2、P3=S3、P4=S5；S4 仅审查冻结。1.0.0 为 #6 fork 基线 |
 
 ---
 

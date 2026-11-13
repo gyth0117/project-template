@@ -3,16 +3,18 @@
     SDD 工作流（#9，自带技能 · 直出执行计划）安装器：把 vendor/ 里的技能装进目标项目，可在没装插件的机器上直接用。
 
 .DESCRIPTION
-    与 #6 的唯一区别：**删掉 S7「细化」**。S5 的 tasks.md 直接就是执行计划，不再产生 exec-plan.md。
+    与 #6 的区别：**删掉 S7「细化」**。S5 的 tasks.md 直接就是执行计划，不再产生 exec-plan.md；
+    S1–S5 每阶段加 ce-doc-review（≤3 轮）与 .sdd/artifacts.yaml 冻结台账。
 
     装什么：
       1. vendor/superpowers/skills/*            (12 个) -> <Target>/.agents/skills/
          vendor/compound-engineering/skills/*   (14 个) -> <Target>/.agents/skills/
       2. skills/sdd-router/                              -> <Target>/.agents/skills/sdd-router/
       3. WORKFLOW.md / THIRD-PARTY-NOTICES.md            -> <Target>/.sdd/
-      4. <Target>/AGENTS.md 追加路由段落（幂等）
-      5. specs/ 与 solutions/ 空目录
-      6. -SpecKit：跑 specify init 装 .specify/ 骨架；再用本模板覆盖 speckit-tasks 技能与
+      4. artifacts.yaml + scripts/artifact-hash.ps1       -> <Target>/.sdd/
+      5. <Target>/AGENTS.md 追加路由段落（幂等）
+      6. specs/ 与 solutions/ 空目录
+      7. -SpecKit：跑 specify init 装 .specify/ 骨架；再用本模板覆盖 speckit-tasks 技能与
          tasks-template（plan-block 格式），并把 3 个与 superpowers 冲突的 speckit-* 技能
          移到 .sdd/disabled-skills/（不在技能根下，不会被加载，可恢复）
 
@@ -86,6 +88,22 @@ Copy-Item -LiteralPath (Join-Path $src 'WORKFLOW.md') -Destination (Join-Path $s
 Copy-Item -LiteralPath (Join-Path $src 'THIRD-PARTY-NOTICES.md') -Destination $sddDst -Force
 New-Item -ItemType Directory -Force (Join-Path $dst 'specs'), (Join-Path $dst 'solutions') | Out-Null
 
+$artifactsFile = Join-Path $sddDst 'artifacts.yaml'
+if (-not (Test-Path -LiteralPath $artifactsFile)) {
+    $skeleton = @"
+schema: 1
+feature: null
+artifacts: {}
+history: []
+"@
+    [IO.File]::WriteAllText($artifactsFile, $skeleton, (New-Object Text.UTF8Encoding($false)))
+    Write-Host "[SDD] 已创建批准台账: $artifactsFile"
+}
+
+$scriptsDst = Join-Path $sddDst 'scripts'
+New-Item -ItemType Directory -Force $scriptsDst | Out-Null
+Copy-Item -LiteralPath (Join-Path $src 'scripts\artifact-hash.ps1') -Destination $scriptsDst -Force
+
 # ---- 关停清单（从 WORKFLOW.md §3 注释解析，单一来源）----
 $workflow = Get-Content (Join-Path $sddDst 'WORKFLOW.md') -Raw
 $disableList = @()
@@ -111,6 +129,8 @@ $block = @"
 本项目技能是**装的副本**（自带，不依赖全局插件）：superpowers 12 + CE 14 + sdd-router。
 若这台机器同时装了这些插件，同名技能会出现两份，按 WORKFLOW.md §3.1 在插件 UI 里关掉。
 **S5 的 `tasks.md` 就是执行计划**（`### Task N` 块）；禁止创建 `exec-plan.md` 或第二份计划。
+S1–S5 每阶段先跑 `ce-doc-review`（≤3 轮）再进人工门禁：P1=S1、P2=S2、P3=S3、P4=S5，S4 无人工门禁。
+审查 pass 后按 `.sdd/artifacts.yaml` 冻结；冻结产物被改动时 router 必须停下。
 <!-- sdd-router:end -->
 "@
 if ((Test-Path -LiteralPath $agentsFile) -and (Select-String -LiteralPath $agentsFile -SimpleMatch $marker -Quiet)) {
@@ -169,6 +189,7 @@ Write-Host '=== SDD 工作流（#9 自带技能 · 直出执行计划）安装�
 Write-Host "目标      : $dst"
 Write-Host "技能      : 本次复制 $copied 个 + sdd-router，当前 .agents/skills/ 共 $installed 个"
 Write-Host '阶段契约  : .sdd/WORKFLOW.md'
+Write-Host '批准台账  : .sdd/artifacts.yaml'
 Write-Host '计划      : S5 的 tasks.md 即执行计划（无 S7 / 无 exec-plan.md）'
 Write-Host '产物目录  : specs/  solutions/'
 if (-not $SpecKit) { Write-Host 'spec-kit  : 未安装（需要时加 -SpecKit）' }

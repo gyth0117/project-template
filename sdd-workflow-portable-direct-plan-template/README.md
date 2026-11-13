@@ -14,9 +14,9 @@
 127 个 T-ID。实际产出里还夹了三块纯复述：AC 覆盖表、文件结构树、Global Constraints。
 维护两份必然漂移，而且没人会同时更新它们。
 
-本版把「展开成 2–5 分钟步骤」下沉到 S5，P3 审的就是最终执行计划，不存在"审完再展开"的二次翻译。
+本版把「展开成 2–5 分钟步骤」下沉到 S5，P4 审的就是最终执行计划，不存在"审完再展开"的二次翻译。
 
-**代价**：P3 的评审对象比 #6 大得多（要读步骤级细节）。这是有意用**一次评审**换**一份文档**。
+**代价**：P4 的评审对象比 #6 大得多（要读步骤级细节）。这是有意用**一次评审**换**一份文档**。
 
 ## 目录结构
 
@@ -27,6 +27,7 @@ sdd-workflow-portable-direct-plan-template/
 │   ├── sdd-router/                # 总路由技能
 │   └── speckit-tasks/SKILL.md     # 覆盖 spec-kit 的 tasks 产出格式（plan-block）
 ├── templates/tasks-template.md    # 安装到 .specify/templates/overrides/（优先级 1）
+├── scripts/artifact-hash.ps1      # 归一化 SHA-256（冻结台账用）
 ├── vendor/                        # 自带技能副本（上游 MIT，随 LICENSE 一起）
 │   ├── superpowers/skills/        # 12 个（不含 writing-plans）
 │   └── compound-engineering/skills/  # 14 个
@@ -75,12 +76,26 @@ Select-String -Path specs\*\tasks.md -Pattern '^## Global Constraints'
 在目标项目的 Codex 会话里说一次 **"走 SDD 流程"**，之后由 `sdd-router` 一步步调度：
 
 ```
-S0 分流 → S1 澄清(P1) → S2 章程 → S3 规格(P2) → S4 技术计划
-→ S5 执行计划(P3) → S6 worktree → S7 执行(内含 S8 TDD / S9 评审 / S10 验证)
+S0 分流 → S1 澄清(审查→P1) → S2 章程(审查→P2) → S3 规格(审查→P3)
+→ S4 技术计划(审查→冻结，无人工门禁) → S5 执行计划(审查→P4)
+→ S6 worktree → S7 执行(内含 S8 TDD / S9 评审 / S10 验证)
 → S11 收尾(人工选) → S12 沉淀
 ```
 
 小改动不该跑全流程：`WORKFLOW.md` §4 给了判据，满足时跳过 S1–S6，只跑 S7→S12。
+
+## S1–S5 的审查与冻结
+
+每个阶段固定顺序：**产物 → `ce-doc-review`（≤3 轮）→ [P 门禁] → 冻结**。
+
+- 用 `ce-doc-review mode:non-interactive`，**默认 persona 选择**，不强制 adversarial。
+- 阻塞判据：`P0/P1` 且 `confidence ≥ 75`；`P2/P3` 或 confidence 50 只记录。
+- 门禁映射：**P1=S1、P2=S2、P3=S3、P4=S5**；S4 只有审查，没有人工门禁。
+- 3 轮后仍不通过 → 停下请你裁决，不自动放行。
+- 冻结记录在 `.sdd/artifacts.yaml`（归一化 SHA-256，用
+  `.sdd/scripts/artifact-hash.ps1 -Path <artifact>` 计算）；router 每次调度前校验，
+  任一冻结产物被改动就停。
+- 解冻用 `解冻 P<N>` / `解冻 S<N>`，会级联清掉下游批准。
 
 ## 已知边界
 
@@ -88,8 +103,9 @@ S0 分流 → S1 澄清(P1) → S2 章程 → S3 规格(P2) → S4 技术计划
 - **`writing-plans` 不打包**：`brainstorming` 结尾那句 "invoke writing-plans" 由 `WORKFLOW.md` §2 第 4 条
   覆盖为「P1 通过 → 进入 S2」。
 - **`task-brief` 有本地补丁**：`##` 级标题会结束当前任务块，这样 `## Phase` 与尾部章节不会漏进 brief。
-- **阶段号与 #5/#6 不同**：#9 的 S7 = 执行，#5/#6 的 S7 = 细化。`.sdd/state.yaml` **不兼容**，
-  同一个项目不要与 #5/#6 混用。
+- **阶段号/门禁号与 #5/#6 不同**：#9 的 S7 = 执行；P2=S2、P3=S3、P4=S5，
+  而 #5/#6 是 P1/P2/P3。`.sdd/state.yaml` **不兼容**，同一个项目不要与 #5/#6 混用。
+- **审查需要 subagent**：没有 subagent 能力时不能降级跳过审查，只能停。
 - **技能描述有总预算**：Codex 的 `SkillMetadataBudget` 超预算会整批丢弃技能描述。
 
 ## 版本
