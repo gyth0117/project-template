@@ -274,7 +274,7 @@ D:\01_lixuan\01_AI\00_Project_Template\universal-workflow-template\install.ps1 `
 | 机器契约 | `task-brief` 只认 `^#+\s+Task\s+<整数>`；spec-kit 旧的 `- [ ] T001` 格式会切不出任务 |
 | 安装后布局 | **基础 27 个技能**（12 superpowers + 14 CE + router）；`-SpecKit` 另加 `speckit-*` owner（具体数量随 spec-kit 版本），并把 3 个硬冲突技能移入 `.sdd/disabled-skills/`。另有 `.specify/templates/overrides/tasks-template.md`、`.sdd/{WORKFLOW.md,THIRD-PARTY-NOTICES.md,artifacts.yaml,scripts/artifact-hash.ps1}`、`AGENTS.md` 路由段 |
 | 验证状态 | ⏳ **待用户在新项目跑通一次后确认**；通过前不要把 #5/#6 标记为 obsolete |
-| 版本 | 1.1.1（2026-11-14）：修正跨文件门禁编号、S5-lite、冻结台账示例与安装器插件检测的一致性。1.1.0 引入 S1–S5 审查循环 + 冻结台账；P1=S1、P2=S2、P3=S3、P4=S5；S4 仅审查冻结。1.0.0 为 #6 fork 基线 |
+| 版本 | 1.1.2（2026-11-14）：修复安装器 here-string 反引号转义导致生成的 `AGENTS.md` 含 TAB/ESC。1.1.1 修正跨文件门禁编号、S5-lite、冻结台账示例与插件检测；1.1.0 引入 S1–S5 审查循环 + 冻结台账。1.0.0 为 #6 fork 基线 |
 
 ---
 

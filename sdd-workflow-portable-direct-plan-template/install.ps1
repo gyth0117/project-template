@@ -146,9 +146,9 @@ $block = @"
 本项目技能是**装的副本**（自带，不依赖全局插件）：superpowers 12 + CE 14 + sdd-router。
 完整 S1–S12 要求安装时使用 ``-SpecKit``；未带该参数时不要启动 SDD 阶段。
 若这台机器启用了任一对应插件，同名技能会出现两份，按 WORKFLOW.md §3.1 在插件 UI 里关掉。
-**S5 的 `tasks.md` 就是执行计划**（`### Task N` 块）；禁止创建 `exec-plan.md` 或第二份计划。
-S1–S5 每阶段先跑 `ce-doc-review`（≤3 轮）再进人工门禁：P1=S1、P2=S2、P3=S3、P4=S5，S4 无人工门禁。
-审查 pass 后按 `.sdd/artifacts.yaml` 冻结；冻结产物被改动时 router 必须停下。
+**S5 的 ``tasks.md`` 就是执行计划**（``### Task N`` 块）；禁止创建 ``exec-plan.md`` 或第二份计划。
+S1–S5 每阶段先跑 ``ce-doc-review``（≤3 轮）再进人工门禁：P1=S1、P2=S2、P3=S3、P4=S5，S4 无人工门禁。
+审查 pass 后按 ``.sdd/artifacts.yaml`` 冻结；冻结产物被改动时 router 必须停下。
 <!-- sdd-router:end -->
 "@
 if (Test-Path -LiteralPath $agentsFile) {
