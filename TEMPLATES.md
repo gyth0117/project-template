@@ -19,6 +19,7 @@
 | 7 | `scripthub-template/` | 技能载荷 | **轻量脚本开发 + 脚本库管理**：需求澄清→检索脚本库→读 lessonlearnt→开发→review→测试→沉淀；自带**不依赖 git** 的轻量版本管理（含多脚本"脚本分支"） | 单个 `SKILL.md` + `reference/` guideline（无外部依赖） | `scripthub-template/README.md` |
 | 8 | `ltspice-circuit-generation-template/` | 领域脚手架（待实跑验证） | LTspice Prototype 电路：调研→feature→坐标/参考 `.asc`→网表契约→SpiceLib 调参→需求波形报告 | Python 3.12 / uv / SpiceLib / LTspice / MCP / NumPy / SciPy | `ltspice-circuit-generation-template/README.md` |
 | 9 | `sdd-workflow-portable-direct-plan-template/` | 流程框架 | **#6 的单计划版**：删掉 S7 细化，S5 的 `tasks.md` 直接写成可执行计划（`### Task N:` 块），全流程只有一份计划文档 | Markdown 契约 + 自带技能副本 + spec-kit 模板/技能覆盖 | `sdd-workflow-portable-direct-plan-template/README.md` |
+| 10 | `hardware-obsidian-copilot-template/` | 知识库/Agent 工作区（安装式） | 在既有硬件项目 Vault 中增加 `10_Notes/` 与 **GitHub Copilot 仓库级/路径级指令**，不改 `00`～`09` 业务目录 | Markdown + PowerShell 安装器 + GitHub Copilot instructions | `hardware-obsidian-copilot-template/README.md` |
 
 > `#1` 是**拷贝式**模板（拷走即成新工程骨架）；`#2`/`#3`/`#4`/`#5` 是**安装式**模板
 > （用安装器/拷贝命令把工作流装进已有目标项目）。两类落地方式不同，别混。
@@ -31,6 +32,9 @@
 > `#7` 既不是工程骨架也不是安装器，而是**技能载荷**（拷贝式）：`SKILL.md` + `reference/` 拷到目标平台
 > 的技能目录即可；**不要装给 Codex**（会与 #5/#6 的技能互相命中）。
 > `#8` 是 `#1` 的候选替代脚手架，目前处于**用户实跑验证期**；验证通过前不把 `#1` 标记为 obsolete。
+> `#10` 是**安装式知识工作区模板**：只向已有硬件项目根目录追加 `10_Notes/`、
+> `.github/copilot-instructions.md` 管理段和路径级 `*.instructions.md`，不创建或重排
+> `00`～`09`；适合 Obsidian Vault 与 GitHub Copilot workspace 使用同一项目根目录。
 >
 > 其余工作区（`03_Auto_Sign_In`、`05_PCBADevelopment`）目前**尚未**入库；
 > `04_MIC_App` 是 `#3` 的真实落地案例（不是模板）。
@@ -65,6 +69,9 @@
 | 硬件/自动化测试的真机验证（串口 DUT、sign-off、TEST-REPORT 交付件） | #3 或 #2+hw-test | #3 内置；#2 需 `-Profiles hw-test` |
 | 与 `04_MIC_App` 既有工程保持一致 / 沿用原版 fusion | #3 | 该工程就是 fusion-workflow 落地 |
 | 纯软件 / Web / 数据脚本 / 自动化工具的新项目（要流程治理） | #2 | 工作流只驱动流程，不写业务代码 |
+| Obsidian、硬件项目 Vault、10_Notes、流水账、AI 整理笔记、项目上下文 | #10 | 只增加 AI 工作区，不重排 `00`～`09` |
+| GitHub Copilot、`copilot-instructions.md`、路径级 `*.instructions.md`、`applyTo` | #10 | 使用官方仓库级与路径级指令格式 |
+| 先做 Agent 笔记工作区，未来再与 PI/项目看板插件整合 | #10 | 提供低耦合文件接缝和 AI 来源规则，不依赖插件 API |
 | PCB 布局布线、Gerber、贴片、生产文件 | 无 | 现模板只到原理图/网表，不含 PCB layout |
 | 纯手工电路理论推导、不用仿真的作业题 | 无 | 不建议套用 #1 |
 | 只是"帮我写个脚本/改一处代码"、不需要规格与门禁流程 | 无 | 套工作流是负担，直接做 |
@@ -79,7 +86,8 @@
 6. 命中 #9 → 读 `sdd-workflow-portable-direct-plan-template/README.md`（自带技能 + 单计划；先确认用户接受"P4 审执行步骤"）。
 7. 命中 #7 → 读 `scripthub-template/README.md` + `SKILL.md`（**技能载荷**，不是项目骨架；也不要装给 Codex）。
 8. 命中 #2/#3 → 先按下表选一个，再只读该模板的 `README.md`（必要时读模板内 `AGENTS.md`）。
-9. 全部未命中 → 直接告诉用户"当前没有匹配模板"，说明最接近的选项，不要硬套。
+9. 命中 #10 → 读 `hardware-obsidian-copilot-template/README.md`（安装式；只追加 `10_Notes/` 与 Copilot 指令）。
+10. 全部未命中 → 直接告诉用户"当前没有匹配模板"，说明最接近的选项，不要硬套。
 
 > **落地 SDD 工作流（`#5`/`#6`/`#9`）前先做环境检查**：看 `~/.codex/plugins/cache/` 下是否同时存在
 > `openai-api-curated/superpowers/` 与 `compound-engineering-plugin/compound-engineering/`，
@@ -278,6 +286,41 @@ D:\01_lixuan\01_AI\00_Project_Template\universal-workflow-template\install.ps1 `
 
 ---
 
+### #10 hardware-obsidian-copilot-template
+
+| 项 | 内容 |
+|---|---|
+| 定位 | 硬件项目 Obsidian Vault 的**轻量 AI 工作区**，同时提供 GitHub Copilot 仓库级和路径级指令 |
+| 类型 | 安装式模板：对已有硬件项目根目录运行 `install.ps1` |
+| 适合 | 整个项目文件夹就是 Obsidian Vault；同一目录作为 GitHub Copilot workspace；已有 `00_imformation`～`09_Certification`；想先独立运行 Agent 工作流 |
+| 不适合 | 想重排业务目录；需要插件安装器；需要完整硬件资料解析；项目根目录不是 Obsidian Vault |
+| 核心机制 | `10_Notes/` 分层（inbox/drafts/review/archive）+ Copilot 仓库级规则 + `applyTo` 路径级规则 + AI 来源 callout + 高价值笔记升级到 `00`～`09` |
+| 模板内容 | `README.md`、`install.ps1`、`payload/10_Notes/`、4 个 Markdown 模板、`.github/copilot-instructions.md`、2 个路径级 `*.instructions.md` |
+| 安装后布局 | `<Target>/10_Notes/`、`<Target>/.github/copilot-instructions.md` 管理段、`<Target>/.github/instructions/*.instructions.md` |
+| 安全行为 | 已存在的仓库级 Copilot 指令不会被覆盖；用 marker 段追加/更新；`10_Notes` 同名文件默认跳过；重复安装不重复追加 |
+| 业务目录 | 不创建、不移动、不重命名、不修改 `00`～`09`；只在摘要中提示缺失目录 |
+| 依赖 | Windows PowerShell；Obsidian；GitHub Copilot；无 Python/Node/插件依赖 |
+| 部署命令 | `.\install.ps1 -Target D:\projects\my_hardware_project` |
+| 强制更新 | `.\install.ps1 -Target D:\projects\my_hardware_project -Force`（只替换模板管理内容与 marker 段） |
+| 与插件关系 | 不调用插件 API；保留 Markdown、wikilink、未知 frontmatter，供未来 adapter 整合 |
+| 验证状态 | 已在临时目录验证：重复安装无重复 marker、已有用户指令被保留、业务文件不变 |
+| 版本 | 1.0.0（2026-11-15） |
+
+**部署到已有硬件项目**：
+
+```powershell
+D:\01_lixuan\01_AI\00_Project_Template\hardware-obsidian-copilot-template\install.ps1 `
+  -Target D:\projects\my_hardware_project
+```
+
+**GitHub Copilot 格式**：
+
+- 仓库级：`.github/copilot-instructions.md`
+- 路径级：`.github/instructions/*.instructions.md`
+- 路径级 frontmatter 使用 `applyTo` glob
+
+---
+
 ### #7 scripthub-template
 
 | 项 | 内容 |
@@ -306,6 +349,7 @@ D:\01_lixuan\01_AI\00_Project_Template\universal-workflow-template\install.ps1 `
 2. 目录名用小写连字符英文（例：`xxx-template`），目录内必须有 `README.md`。
 3. `README.md` 至少写清：用途 / 适用与不适用 / 目录结构 / 依赖 / 新建工程步骤 / 常用命令。
    若模板面向 Codex 使用，另加目录内 `AGENTS.md`（入口 + 部署命令 + 平台注意事项）。
-4. 新增或修改模板后，同步更新本文件 §1 清单（含**类型**：领域脚手架 vs 流程框架、
-   拷贝式 vs 安装式）、§2 定位表与选型规则、§3 详情。
+4. 新增或修改模板后，同步更新本文件 §1 清单（含**能力类型**：领域脚手架、流程框架、
+   知识库/Agent 工作区、技能载荷，以及**落地方式**：拷贝式 vs 安装式）、
+   §2 定位表与选型规则、§3 详情。
 5. 模板内不要提交 `.venv`、`__pycache__`、日志、密钥等本地产物。
