@@ -3,7 +3,7 @@ title: AI 辅助硬件项目 Obsidian Vault 需求基线
 doc_type: requirements
 subject: ai-obsidian-hardware-project-vault
 status: confirmed
-version: 1.2
+version: 1.3
 created_date: 2026-11-15
 last_updated: 2026-11-15
 confirmed_date: 2026-11-15
@@ -169,7 +169,7 @@ tags: [obsidian, hardware-engineering, ai-agent, note-taking, technical-writing,
 
 1. `format-notes`：整理 Markdown 格式，不改变原意；
 2. `project-question`：先读 `Project.md`，再按项目路由回答问题；
-3. `literal-translation`：严格直译成英文，优先保持原文结构和含义，不做意译。
+3. `literal-translation`：在对英文表达自然地道的基础上直译，不逐字硬译、不意译增删，并保持原意、限定词和技术含义。
 
 `[事实]` 用户要求使用本地 Git 管理 Markdown。
 
@@ -569,7 +569,7 @@ Vref 那里 24V 可能有问题，明天问一下。
 
 `[事实]` 项目根目录的 `Project.md` 是 Vault 索引，AI 应据此选择检索目录。
 
-`[事实]` 格式整理、项目问答和严格直译应作为独立可复用 skills。
+`[事实]` 格式整理、项目问答和“地道英文基础上直译”应作为独立可复用 skills。
 
 `[事实]` Markdown 应由本地 Git 管理，并每天用定时任务维护最近 24 小时内容。
 

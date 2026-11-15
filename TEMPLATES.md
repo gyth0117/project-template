@@ -294,7 +294,7 @@ D:\01_lixuan\01_AI\00_Project_Template\universal-workflow-template\install.ps1 `
 | 类型 | 安装式模板：对已有硬件项目根目录运行 `install.ps1` |
 | 适合 | 整个项目文件夹就是 Obsidian Vault；同一目录作为 GitHub Copilot workspace；已有 `00_imformation`～`09_Certification`；想先独立运行 Agent 工作流 |
 | 不适合 | 想重排业务目录；需要插件安装器；需要完整硬件资料解析；项目根目录不是 Obsidian Vault |
-| 核心机制 | `Project.md` 项目索引 + `10_Notes/` 分层 + Copilot 仓库级/路径级规则 + 4 个项目 Skills + Markdown-only Git + 每日 24 小时维护任务 |
+| 核心机制 | `Project.md` 项目索引 + `10_Notes/` 分层 + Copilot 仓库级/路径级规则 + 4 个项目 Skills（含地道英文基础直译）+ Markdown-only Git + 每日 24 小时维护任务 |
 | 模板内容 | `README.md`、`install.ps1`、`payload/Project.md`、`payload/10_Notes/`（含 maintenance/tools）、3 个 Markdown 模板、`.github/copilot-instructions.md`、2 个路径级 `*.instructions.md`、4 个 `.github/skills/*/SKILL.md` |
 | 安装后布局 | `<Target>/Project.md`、`<Target>/10_Notes/`、`<Target>/.github/copilot-instructions.md` 管理段、`<Target>/.github/instructions/*.instructions.md`、`<Target>/.github/skills/*/SKILL.md`、可选 `<Target>/.gitignore` |
 | 安全行为 | 已存在的仓库级 Copilot 指令不会被覆盖；用 marker 段追加/更新；`Project.md` 永不覆盖；`10_Notes` 同名文件默认跳过；重复安装不重复追加 |
@@ -305,7 +305,7 @@ D:\01_lixuan\01_AI\00_Project_Template\universal-workflow-template\install.ps1 `
 | 强制更新 | `.\install.ps1 -Target D:\projects\my_hardware_project -Force`（只替换模板管理内容与 marker 段；不改 Project.md） |
 | 与插件关系 | 不调用插件 API；保留 Markdown、wikilink、未知 frontmatter，供未来 adapter 整合 |
 | 验证状态 | 已在临时目录验证：重复安装无重复 marker、已有用户指令被保留、业务文件不变；待实跑 Copilot CLI 定时任务 |
-| 版本 | 1.1.0（2026-11-15） |
+| 版本 | 1.1.1（2026-11-15） |
 
 **部署到已有硬件项目**：
 

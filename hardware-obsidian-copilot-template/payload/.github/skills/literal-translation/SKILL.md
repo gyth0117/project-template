@@ -1,39 +1,47 @@
 ---
 name: literal-translation
-description: Use when the user asks to translate Chinese Markdown into English with literal fidelity. Preserve meaning, sentence order, hedging, technical terms, units, and ambiguity instead of making the English more idiomatic.
+description: Use when the user asks to translate Chinese Markdown into English faithfully and idiomatically. Preserve meaning, hedging, technical terms, units, and ambiguity without paraphrasing or adding content, while using natural English grammar and word order.
 ---
 
 # Literal Translation
 
 ## Goal
 
-Produce an English translation that stays as close as practical to the source
-Chinese. Literal fidelity takes priority over natural style.
+Produce a direct, faithful translation that reads like natural professional
+English.
+
+Here, "literal" means no paraphrase, omission, expansion, or change of meaning.
+It does not mean word-for-word Chinese syntax. Adjust sentence structure and
+word order when needed for idiomatic English.
 
 ## Required process
 
 1. Read `Project.md`.
 2. Identify the source note and output path.
 3. If no output path is specified, create a copy under `10_Notes/drafts/`.
-4. Preserve paragraph order and sentence boundaries unless a sentence is
-   impossible to express without a minimal grammatical adjustment.
-5. Preserve every hedge, uncertainty word, negation, qualifier, and caveat.
-6. Preserve technical terms, component identifiers, symbols, units, version
+4. Preserve paragraph order and the sequence of ideas.
+5. Use natural English grammar, collocation, and word order.
+6. Split or merge sentences only when needed for clear English and never change
+   the logical relationship between ideas.
+7. Preserve every hedge, uncertainty word, negation, qualifier, and caveat.
+8. Preserve technical terms, component identifiers, symbols, units, version
    strings, and equations.
-7. Add a visible translation marker and a link to the source.
-8. Do not add explanations unless the user separately requests them.
+9. Add a visible translation marker and a link to the source.
+10. Do not add explanations unless the user separately requests them.
 
 ## Literal-fidelity rules
 
 - Do not summarize.
-- Do not omit repetition merely to improve style.
-- Do not merge short sentences into a more polished paragraph.
+- Do not omit meaningful repetition.
+- Do not paraphrase to make the source sound more sophisticated.
 - Do not strengthen uncertain statements.
 - Do not change active/passive voice when the change affects responsibility.
 - Do not replace a technical term with a broader generic term.
+- Avoid Chinese-style calques when they are unnatural in English.
+- Prefer concise, professional English over ornate language.
 - If a Chinese term has no safe single English equivalent, keep the Chinese
   term in parentheses on first occurrence.
-- If a sentence is genuinely ambiguous, translate it literally and add a
+- If a sentence is genuinely ambiguous, preserve the ambiguity and add a
   separate `待确认` line below it.
 
 ## Output marker
@@ -43,7 +51,7 @@ Begin the translation with:
 ```markdown
 > [!ai-translated] AI 直译
 > 来源：[[Source Note]]。
-> 优先保持原文结构和含义，未进行意译或内容补充。
+> 在地道英文表达的基础上直译；未增删信息或进行意译。
 ```
 
 ## Completion report

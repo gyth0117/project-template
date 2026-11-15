@@ -524,7 +524,7 @@ hw_ai_review_status: pending
 
 1. `format-notes`：只整理格式，不改变技术含义；
 2. `project-question`：先读根目录 `Project.md`，再按问题路由查项目笔记；
-3. `literal-translation`：中译英严格直译，优先保持原文结构、限定词和不确定性。
+3. `literal-translation`：中译英在地道英文表达的基础上直译，保持信息、逻辑、限定词和不确定性不增删，不逐字硬套中文句式。
 
 `[事实]` 还需要一个内部 `daily-note-maintenance` skill，仅供每日维护任务调用。
 

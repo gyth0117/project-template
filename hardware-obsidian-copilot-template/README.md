@@ -19,7 +19,7 @@ Copilot workspace”的项目。
 - 用根目录 `Project.md` 作为项目 Vault 的索引，AI 先读它再决定搜索哪些目录；
 - 通过 GitHub Copilot 的仓库级和路径级指令，约束 AI 的读取、写入、
   来源标注和交付行为；
-- 提供格式整理、项目问答和严格直译三个项目级 skills；
+- 提供格式整理、项目问答和“地道英文基础上直译”三个项目级 skills；
 - 用本地 Git 管理 Markdown，并可注册每日维护任务；
 - 为未来 PI、项目看板和 Agent 联动保留文件级接缝，但不要求现在强耦合。
 
@@ -86,7 +86,7 @@ Copilot workspace”的项目。
 
 - `format-notes`：只整理格式，不改技术含义；
 - `project-question`：先读 `Project.md`，再按问题路由查项目笔记；
-- `literal-translation`：中译英严格直译，不追求意译；
+- `literal-translation`：中译英以地道英文表达为基础直译，不逐字硬译、不意译增删；
 - `daily-note-maintenance`：仅供每日定时任务调用的增量维护流程；
 - `capture-workspace.instructions.md`：约束 `10_Notes/**/*.md`，把它们当作
   低上下文原始记录和 AI 草稿，不作为项目事实；
@@ -208,7 +208,7 @@ Copilot 的上下文优先级：
 
 ```text
 使用 literal-translation 把 10_Notes/inbox/2026-11-15.md 直译成英文。
-保持句子顺序、限定词、不确定性和技术术语，不做意译。
+使用自然地道的英文表达，但保持信息、逻辑、限定词、不确定性和技术术语不增删。
 ```
 
 ## 6. 本地 Git 与每日维护
