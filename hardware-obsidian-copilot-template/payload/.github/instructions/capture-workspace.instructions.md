@@ -7,6 +7,9 @@ applyTo: "10_Notes/**/*.md"
 Files under `10_Notes/` are capture-stage material. Their presence does not make
 their content a project fact.
 
+Read root `Project.md` before deciding what a capture is about or which business
+folder could receive a promoted note.
+
 ## Allowed work
 
 - Improve headings, lists, paragraph order, and Markdown readability.
@@ -23,6 +26,9 @@ their content a project fact.
 - Do not overwrite the user's original capture.
 - Mark semantic rewrites, AI-generated text, and AI derivations with visible
   Obsidian callouts.
+- When the scheduled maintenance job requests it, fill only missing safe
+  metadata such as `keywords`, `tags`, `hw_note_type`, `hw_project_area`,
+  `hw_context_status`, and `hw_suggested_folder`.
 - If the note is too fragmented to understand, format it for readability and
   say that it is not suitable as project context.
 

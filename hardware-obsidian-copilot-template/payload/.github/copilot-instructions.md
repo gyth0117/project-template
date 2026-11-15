@@ -18,13 +18,13 @@ hardware development project.
 
 ## Context priority
 
-1. Read `00_imformation/` for project goals, requirements, standards, current
-   status, and decisions.
-2. Read the relevant coherent Markdown notes in `00` to `09`.
-3. Treat `10_Notes/drafts/` as AI draft material requiring review.
-4. Never use `10_Notes/inbox/` or `10_Notes/archive/` as evidence for project
+1. Read root `Project.md` before answering a project question.
+2. Use its folder and question routing to select relevant `00` to `09` folders.
+3. Read coherent Markdown notes in those folders.
+4. Treat `10_Notes/drafts/` as AI draft material requiring review.
+5. Never use `10_Notes/inbox/` or `10_Notes/archive/` as evidence for project
    facts; those folders may be formatted but not used for reasoning.
-5. Prefer directly relevant notes over loading the entire vault.
+6. Prefer directly relevant notes over loading the entire vault.
 
 ## Content roles
 
@@ -39,6 +39,13 @@ hardware development project.
 For detailed folder and file rules, obey the matching file under
 `.github/instructions/`.
 
+Project skills are under `.github/skills/`:
+
+- `format-notes`;
+- `project-question`;
+- `literal-translation`;
+- `daily-note-maintenance`.
+
 ## Default work
 
 - Format capture without changing its technical meaning.
@@ -52,6 +59,12 @@ For detailed folder and file rules, obey the matching file under
 ## AI content markers
 
 ```markdown
+> [!ai-formatted] AI 格式整理
+> 来源：[[Source Note]]。
+
+> [!ai-translated] AI 直译
+> 来源：[[Source Note]]。
+
 > [!ai-generated] AI 整理
 > 来源：[[Source Note]]。
 

@@ -134,15 +134,18 @@ tags: [obsidian, hardware-engineering, ai-agent, plugin-design, integration-plan
 
 ### 3.3 项目身份文件
 
-`[推断]` 建议在 `00_imformation/` 中建立唯一的项目清单文件，例如：
+`[事实]` 项目清单是项目 Vault 的索引，应放在项目根目录，不放在 `00_imformation/`。
+
+`[推断]` 建议建立唯一的项目索引文件，例如：
 
 ```text
-00_imformation/Project.md
+Project.md
 ```
 
 它的职责是：
 
 - 声明项目身份；
+- 提供目录路由和问题路由，让 AI 先知道该去哪个文件夹找信息；
 - 指向项目目标、需求、当前状态和关键决策；
 - 让插件和 Agent 不必通过 Vault 根路径猜测项目身份；
 - 支持现在“一项目一 Vault”，也允许未来“一个 Vault 包含多个项目目录”。
@@ -514,6 +517,31 @@ hw_ai_review_status: pending
 ```
 
 `[推断]` 属性字段名可以变化，但“块级可见标记 + 笔记级可检索标记 + 来源链接”的结构不应只留其中一个。
+
+### 7.5 可复用 skills 与每日维护
+
+`[事实]` Agent 部分至少需要三个可复用 skills：
+
+1. `format-notes`：只整理格式，不改变技术含义；
+2. `project-question`：先读根目录 `Project.md`，再按问题路由查项目笔记；
+3. `literal-translation`：中译英严格直译，优先保持原文结构、限定词和不确定性。
+
+`[事实]` 还需要一个内部 `daily-note-maintenance` skill，仅供每日维护任务调用。
+
+`[推断]` 每日维护的最小安全行为：
+
+- 只处理最近 24 小时修改或新增的项目 Markdown；
+- 不把 Copilot instructions、skills、模板和工具说明当作项目笔记；
+- 只填充缺失元数据，不覆盖已有字段；
+- 只添加有直接依据的双链；
+- 补充少量可用于搜索和图谱的关键词或标签；
+- 更新根 `Project.md` 的最近维护索引和维护索引文件；
+- 不自动把笔记移入 `00`～`09`；
+- 只用本地 Git 提交 Markdown；
+- 维护任务失败时保留日志，不宣称完成。
+
+`[事实]` 该流程依赖 GitHub Copilot CLI、Windows 计划任务和本地 Git；三者任一
+缺失时，可以保留手动运行路径，但不能把自动维护描述为已可用。
 
 ## 8. PI plan + PI dashboard 插件规划
 

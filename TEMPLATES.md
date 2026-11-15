@@ -19,7 +19,7 @@
 | 7 | `scripthub-template/` | 技能载荷 | **轻量脚本开发 + 脚本库管理**：需求澄清→检索脚本库→读 lessonlearnt→开发→review→测试→沉淀；自带**不依赖 git** 的轻量版本管理（含多脚本"脚本分支"） | 单个 `SKILL.md` + `reference/` guideline（无外部依赖） | `scripthub-template/README.md` |
 | 8 | `ltspice-circuit-generation-template/` | 领域脚手架（待实跑验证） | LTspice Prototype 电路：调研→feature→坐标/参考 `.asc`→网表契约→SpiceLib 调参→需求波形报告 | Python 3.12 / uv / SpiceLib / LTspice / MCP / NumPy / SciPy | `ltspice-circuit-generation-template/README.md` |
 | 9 | `sdd-workflow-portable-direct-plan-template/` | 流程框架 | **#6 的单计划版**：删掉 S7 细化，S5 的 `tasks.md` 直接写成可执行计划（`### Task N:` 块），全流程只有一份计划文档 | Markdown 契约 + 自带技能副本 + spec-kit 模板/技能覆盖 | `sdd-workflow-portable-direct-plan-template/README.md` |
-| 10 | `hardware-obsidian-copilot-template/` | 知识库/Agent 工作区（安装式） | 在既有硬件项目 Vault 中增加 `10_Notes/` 与 **GitHub Copilot 仓库级/路径级指令**，不改 `00`～`09` 业务目录 | Markdown + PowerShell 安装器 + GitHub Copilot instructions | `hardware-obsidian-copilot-template/README.md` |
+| 10 | `hardware-obsidian-copilot-template/` | 知识库/Agent 工作区（安装式） | 在既有硬件项目 Vault 中增加 **`Project.md` 索引、`10_Notes/`、Copilot Skills、Git 每日维护**，不改 `00`～`09` 业务目录 | Markdown + PowerShell + GitHub Copilot instructions/skills + local Git | `hardware-obsidian-copilot-template/README.md` |
 
 > `#1` 是**拷贝式**模板（拷走即成新工程骨架）；`#2`/`#3`/`#4`/`#5` 是**安装式**模板
 > （用安装器/拷贝命令把工作流装进已有目标项目）。两类落地方式不同，别混。
@@ -32,9 +32,9 @@
 > `#7` 既不是工程骨架也不是安装器，而是**技能载荷**（拷贝式）：`SKILL.md` + `reference/` 拷到目标平台
 > 的技能目录即可；**不要装给 Codex**（会与 #5/#6 的技能互相命中）。
 > `#8` 是 `#1` 的候选替代脚手架，目前处于**用户实跑验证期**；验证通过前不把 `#1` 标记为 obsolete。
-> `#10` 是**安装式知识工作区模板**：只向已有硬件项目根目录追加 `10_Notes/`、
-> `.github/copilot-instructions.md` 管理段和路径级 `*.instructions.md`，不创建或重排
-> `00`～`09`；适合 Obsidian Vault 与 GitHub Copilot workspace 使用同一项目根目录。
+> `#10` 是**安装式知识工作区模板**：向已有硬件项目根目录追加 `Project.md`、
+> `10_Notes/`、Copilot instructions/skills、Markdown-only Git 规则和每日维护脚本，
+> 不创建或重排 `00`～`09`；适合 Obsidian Vault 与 GitHub Copilot workspace 使用同一项目根目录。
 >
 > 其余工作区（`03_Auto_Sign_In`、`05_PCBADevelopment`）目前**尚未**入库；
 > `04_MIC_App` 是 `#3` 的真实落地案例（不是模板）。
@@ -86,7 +86,7 @@
 6. 命中 #9 → 读 `sdd-workflow-portable-direct-plan-template/README.md`（自带技能 + 单计划；先确认用户接受"P4 审执行步骤"）。
 7. 命中 #7 → 读 `scripthub-template/README.md` + `SKILL.md`（**技能载荷**，不是项目骨架；也不要装给 Codex）。
 8. 命中 #2/#3 → 先按下表选一个，再只读该模板的 `README.md`（必要时读模板内 `AGENTS.md`）。
-9. 命中 #10 → 读 `hardware-obsidian-copilot-template/README.md`（安装式；只追加 `10_Notes/` 与 Copilot 指令）。
+9. 命中 #10 → 读 `hardware-obsidian-copilot-template/README.md`（安装式；追加 `Project.md`、`10_Notes/`、Copilot instructions/skills 和可选每日维护）。
 10. 全部未命中 → 直接告诉用户"当前没有匹配模板"，说明最接近的选项，不要硬套。
 
 > **落地 SDD 工作流（`#5`/`#6`/`#9`）前先做环境检查**：看 `~/.codex/plugins/cache/` 下是否同时存在
@@ -294,17 +294,18 @@ D:\01_lixuan\01_AI\00_Project_Template\universal-workflow-template\install.ps1 `
 | 类型 | 安装式模板：对已有硬件项目根目录运行 `install.ps1` |
 | 适合 | 整个项目文件夹就是 Obsidian Vault；同一目录作为 GitHub Copilot workspace；已有 `00_imformation`～`09_Certification`；想先独立运行 Agent 工作流 |
 | 不适合 | 想重排业务目录；需要插件安装器；需要完整硬件资料解析；项目根目录不是 Obsidian Vault |
-| 核心机制 | `10_Notes/` 分层（inbox/drafts/review/archive）+ Copilot 仓库级规则 + `applyTo` 路径级规则 + AI 来源 callout + 高价值笔记升级到 `00`～`09` |
-| 模板内容 | `README.md`、`install.ps1`、`payload/10_Notes/`、4 个 Markdown 模板、`.github/copilot-instructions.md`、2 个路径级 `*.instructions.md` |
-| 安装后布局 | `<Target>/10_Notes/`、`<Target>/.github/copilot-instructions.md` 管理段、`<Target>/.github/instructions/*.instructions.md` |
-| 安全行为 | 已存在的仓库级 Copilot 指令不会被覆盖；用 marker 段追加/更新；`10_Notes` 同名文件默认跳过；重复安装不重复追加 |
+| 核心机制 | `Project.md` 项目索引 + `10_Notes/` 分层 + Copilot 仓库级/路径级规则 + 4 个项目 Skills + Markdown-only Git + 每日 24 小时维护任务 |
+| 模板内容 | `README.md`、`install.ps1`、`payload/Project.md`、`payload/10_Notes/`（含 maintenance/tools）、3 个 Markdown 模板、`.github/copilot-instructions.md`、2 个路径级 `*.instructions.md`、4 个 `.github/skills/*/SKILL.md` |
+| 安装后布局 | `<Target>/Project.md`、`<Target>/10_Notes/`、`<Target>/.github/copilot-instructions.md` 管理段、`<Target>/.github/instructions/*.instructions.md`、`<Target>/.github/skills/*/SKILL.md`、可选 `<Target>/.gitignore` |
+| 安全行为 | 已存在的仓库级 Copilot 指令不会被覆盖；用 marker 段追加/更新；`Project.md` 永不覆盖；`10_Notes` 同名文件默认跳过；重复安装不重复追加 |
 | 业务目录 | 不创建、不移动、不重命名、不修改 `00`～`09`；只在摘要中提示缺失目录 |
-| 依赖 | Windows PowerShell；Obsidian；GitHub Copilot；无 Python/Node/插件依赖 |
-| 部署命令 | `.\install.ps1 -Target D:\projects\my_hardware_project` |
-| 强制更新 | `.\install.ps1 -Target D:\projects\my_hardware_project -Force`（只替换模板管理内容与 marker 段） |
+| 依赖 | Windows PowerShell；Obsidian；GitHub Copilot；可选 GitHub Copilot CLI + 本地 Git（每日任务需要） |
+| 部署命令 | `.\install.ps1 -Target D:\projects\my_hardware_project -SetupGit` |
+| 每日任务命令 | `.\install.ps1 -Target D:\projects\my_hardware_project -SetupGit -RegisterDailyTask -DailyAt 03:00` |
+| 强制更新 | `.\install.ps1 -Target D:\projects\my_hardware_project -Force`（只替换模板管理内容与 marker 段；不改 Project.md） |
 | 与插件关系 | 不调用插件 API；保留 Markdown、wikilink、未知 frontmatter，供未来 adapter 整合 |
-| 验证状态 | 已在临时目录验证：重复安装无重复 marker、已有用户指令被保留、业务文件不变 |
-| 版本 | 1.0.0（2026-11-15） |
+| 验证状态 | 已在临时目录验证：重复安装无重复 marker、已有用户指令被保留、业务文件不变；待实跑 Copilot CLI 定时任务 |
+| 版本 | 1.1.0（2026-11-15） |
 
 **部署到已有硬件项目**：
 

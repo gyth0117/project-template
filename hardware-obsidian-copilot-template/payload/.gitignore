@@ -1,0 +1,12 @@
+# hardware-obsidian-git:begin
+# Local knowledge history: track Markdown and the managed Copilot configuration.
+*
+!*/
+!*.md
+!**/*.md
+!.gitignore
+!**/.gitkeep
+!.github/**
+!10_Notes/tools/**
+10_Notes/maintenance/runs/
+# hardware-obsidian-git:end

@@ -6,7 +6,7 @@ applyTo: "00_imformation/**/*.md,01_Schematics/**/*.md,02_PCB/**/*.md,03_BOM/**/
 
 Markdown files under `00` to `09` are candidate project knowledge. Read the
 relevant files before answering a project-specific question or drafting a
-deliverable.
+deliverable. Root `Project.md` is the routing index and must be read first.
 
 ## Preserve project intent
 
@@ -47,3 +47,5 @@ Do not insert AI-generated content as if it were user-authored text.
 - Do not promote a draft into `07_Document/` without user approval.
 - If sources conflict, report the conflict and ask for a decision.
 - If the available project notes are insufficient, say so.
+- During scheduled maintenance, fill only missing metadata and managed link
+  blocks; do not rewrite the user's technical content.

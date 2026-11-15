@@ -3,7 +3,7 @@ title: AI 辅助硬件项目 Obsidian Vault 需求基线
 doc_type: requirements
 subject: ai-obsidian-hardware-project-vault
 status: confirmed
-version: 1.1
+version: 1.2
 created_date: 2026-11-15
 last_updated: 2026-11-15
 confirmed_date: 2026-11-15
@@ -157,6 +157,35 @@ tags: [obsidian, hardware-engineering, ai-agent, note-taking, technical-writing,
 `[事实]` 用户希望先采用一个不违背长期目标路线的轻量化方案，让插件和 Agent 各自成熟后再统一联动，而不是一开始做强耦合。
 
 `[推断]` 后续设计只保留 `design.md` 中与长期目标兼容的部分，例如 Markdown 作为长期事实源、结构化笔记、AI 内容来源标记和审核门禁；项目边界、AI 内容能否升级为正式笔记、插件与笔记的关联方式等冲突项应重新设计。
+
+### 3.6 可复用技能、项目索引和每日维护
+
+`[事实]` `Project.md` 是项目 Vault 的根级索引，不放在 `00_imformation/`。
+
+`[事实]` AI 读取 `Project.md` 后，应根据其中的目录路由和问题路由决定到哪些
+业务文件夹寻找信息。
+
+`[事实]` 以下能力应做成可复用 skill：
+
+1. `format-notes`：整理 Markdown 格式，不改变原意；
+2. `project-question`：先读 `Project.md`，再按项目路由回答问题；
+3. `literal-translation`：严格直译成英文，优先保持原文结构和含义，不做意译。
+
+`[事实]` 用户要求使用本地 Git 管理 Markdown。
+
+`[事实]` 每天应运行一次定时整理任务，处理此前 24 小时新增或修改的内容。
+
+`[事实]` 每日整理任务应完成：
+
+- 简单分类；
+- 增加索引；
+- 在需要时补充模板字段；
+- 在必要时增加双链；
+- 增加可用于知识图谱检索的关键词或标签。
+
+`[推断]` 每日任务应只处理笔记内容，不把 Copilot instructions、skills、模板和
+工具 README 当作项目笔记；索引文件可以由任务读取和更新，但不作为普通笔记
+分类。
 
 ## 4. Vault 的内容角色
 
@@ -537,6 +566,16 @@ Vref 那里 24V 可能有问题，明天问一下。
 `[事实]` AI 必须保留用户原意，不得编造事实，并必须标记 AI 内容、推导和引用。
 
 `[事实]` 记录模板应尽量轻量，用户可接受的结构化程度约为 8～9/10 的自由度。
+
+`[事实]` 项目根目录的 `Project.md` 是 Vault 索引，AI 应据此选择检索目录。
+
+`[事实]` 格式整理、项目问答和严格直译应作为独立可复用 skills。
+
+`[事实]` Markdown 应由本地 Git 管理，并每天用定时任务维护最近 24 小时内容。
+
+`[推断]` 每日任务的安全性来自四个限制：只处理指定时间窗口、只填充缺失字段、
+只添加有依据的双链、只提交 Markdown；高价值笔记向 `00`～`09` 的正式迁移仍需
+用户确认。
 
 `[推断]` 这个系统成功的关键不在于 Obsidian 的插件数量，而在于三条链路是否稳定：
 

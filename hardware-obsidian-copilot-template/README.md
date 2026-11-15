@@ -3,7 +3,8 @@
 > 硬件项目 Obsidian Vault 的轻量 AI 工作区模板。
 >
 > 它不创建或重排现有 `00`～`09` 业务文件夹，只向项目根目录增加：
-> `10_Notes/` 与 GitHub Copilot 仓库指令。
+> `Project.md`、`10_Notes/`、GitHub Copilot 指令与 Agent Skills，以及本地 Git
+> 每日维护脚本。
 
 ## 1. 定位
 
@@ -15,8 +16,11 @@ Copilot workspace”的项目。
 - 允许随时记录流水账，不要求复杂模板；
 - 把原始记录、AI 草稿、待确认内容和低价值归档统一放入 `10_Notes/`；
 - 让高价值内容在成熟后进入已有 `00`～`09` 业务文件夹；
+- 用根目录 `Project.md` 作为项目 Vault 的索引，AI 先读它再决定搜索哪些目录；
 - 通过 GitHub Copilot 的仓库级和路径级指令，约束 AI 的读取、写入、
   来源标注和交付行为；
+- 提供格式整理、项目问答和严格直译三个项目级 skills；
+- 用本地 Git 管理 Markdown，并可注册每日维护任务；
 - 为未来 PI、项目看板和 Agent 联动保留文件级接缝，但不要求现在强耦合。
 
 不包含：
@@ -24,13 +28,14 @@ Copilot workspace”的项目。
 - 不创建 `00`～`09` 业务文件夹；
 - 不移动、重命名或改写已有业务资料；
 - 不安装 Obsidian 插件；
-- 不生成项目看板、PI dashboard 或自动分类器；
+- 不生成项目看板或 PI dashboard；
 - 不要求 AI 能解析所有 PDF、原理图、PCB 和测试数据。
 
 ## 2. 部署后的目录
 
 ```text
 <硬件项目根目录>/
+├── Project.md                      # 项目 Vault 索引；不由 00_imformation 管理
 ├── 00_imformation/                 # 原有，保持不变
 ├── 01_Schematics/                  # 原有，保持不变
 ├── ...
@@ -41,12 +46,20 @@ Copilot workspace”的项目。
 │   ├── drafts/
 │   ├── review/
 │   ├── archive/
-│   └── templates/
+│   ├── maintenance/
+│   ├── templates/
+│   └── tools/
+├── .gitignore                      # Markdown-only 本地 Git 规则（安装器维护段）
 └── .github/
     ├── copilot-instructions.md
-    └── instructions/
+    ├── instructions/
         ├── capture-workspace.instructions.md
         └── project-notes.instructions.md
+    └── skills/
+        ├── format-notes/SKILL.md
+        ├── project-question/SKILL.md
+        ├── literal-translation/SKILL.md
+        └── daily-note-maintenance/SKILL.md
 ```
 
 `10_Notes/` 是工作台，不是项目知识的最终主库。上下文完整、价值高、AI 不容
@@ -54,19 +67,27 @@ Copilot workspace”的项目。
 
 ## 3. GitHub Copilot 指令格式
 
-模板使用两类官方仓库指令：
+模板使用三类官方 Copilot 定制文件：
 
 1. `.github/copilot-instructions.md`：仓库级指令，适用于整个 workspace；
 2. `.github/instructions/*.instructions.md`：路径级指令，通过 frontmatter
    的 `applyTo` glob 指定适用文件。
+3. `.github/skills/<name>/SKILL.md`：项目级 Agent Skills，通过 frontmatter
+   `name` 和 `description` 声明用途。
 
 `[事实]` 该结构依据 GitHub 官方仓库自定义指令文档：
 <https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions>。
+项目级 skills 的 `.github/skills/<name>/SKILL.md` 格式依据：
+<https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills>。
 不同 Copilot 界面版本对路径级指令的支持范围可能不同；仓库级
 `copilot-instructions.md` 是必须始终保留的基线，路径级文件用于支持它的界面。
 
 本模板提供：
 
+- `format-notes`：只整理格式，不改技术含义；
+- `project-question`：先读 `Project.md`，再按问题路由查项目笔记；
+- `literal-translation`：中译英严格直译，不追求意译；
+- `daily-note-maintenance`：仅供每日定时任务调用的增量维护流程；
 - `capture-workspace.instructions.md`：约束 `10_Notes/**/*.md`，把它们当作
   低上下文原始记录和 AI 草稿，不作为项目事实；
 - `project-notes.instructions.md`：约束 `00`～`09` 下的 Markdown，把它们当作
@@ -80,17 +101,24 @@ Copilot workspace”的项目。
 
 ```powershell
 D:\01_lixuan\01_AI\00_Project_Template\hardware-obsidian-copilot-template\install.ps1 `
-  -Target D:\projects\my_hardware_project
+  -Target D:\projects\my_hardware_project `
+  -SetupGit `
+  -RegisterDailyTask `
+  -DailyAt 03:00
 ```
 
 安装器行为：
 
 - 创建缺失的 `10_Notes/` 目录；
+- 创建根目录 `Project.md`（若已存在则永不覆盖）；
 - 复制 `10_Notes/README.md` 和 `templates/` 中的模板；
+- 复制每日维护脚本和 maintenance 目录；
 - 已存在的同名文件默认跳过；
 - 如果目标已有 `.github/copilot-instructions.md`，追加
   `<!-- hardware-obsidian-copilot:begin -->` 管理段，不覆盖用户原有内容；
-- 复制两个路径级 Copilot 指令文件；
+- 复制两个路径级 Copilot 指令文件和四个项目级 skills；
+- `-SetupGit`：初始化本地 Git（若需要）并合并 Markdown-only `.gitignore`；
+- `-RegisterDailyTask`：注册每天运行的 Windows 计划任务；
 - 不触碰 `00`～`09` 中的任何文件。
 
 需要覆盖模板自身文件时：
@@ -99,8 +127,9 @@ D:\01_lixuan\01_AI\00_Project_Template\hardware-obsidian-copilot-template\instal
 .\install.ps1 -Target D:\projects\my_hardware_project -Force
 ```
 
-`-Force` 会覆盖 `10_Notes/templates/` 和路径级指令中的同名模板文件，但
-仓库级 `copilot-instructions.md` 仍只替换受 marker 管理的内容。
+`-Force` 会覆盖 `10_Notes/templates/`、`10_Notes/tools/`、Copilot skills 和
+路径级指令中的同名模板文件；仓库级 `copilot-instructions.md` 仍只替换受
+marker 管理的内容，`Project.md` 始终保留用户版本。
 
 ## 5. 使用流程
 
@@ -118,7 +147,12 @@ D:\01_lixuan\01_AI\00_Project_Template\hardware-obsidian-copilot-template\instal
 
 ### 5.2 只整理格式
 
-让 Copilot 调整标题、分段和 Markdown 格式，但不把这条记录当作项目事实。
+调用 `format-notes` skill：
+
+```text
+使用 format-notes 整理 10_Notes/inbox/2026-11-15.md。
+输出到 10_Notes/drafts，只改格式，不改技术含义，不补充事实。
+```
 
 ### 5.3 升级为项目上下文
 
@@ -158,14 +192,61 @@ Copilot 基于已确认的项目笔记生成 `10_Notes/drafts/` 中的草稿。�
 
 ### 5.5 回答项目问题
 
+调用 `project-question` skill。它先读根目录的 `Project.md`，然后根据问题路由
+决定搜索哪些业务目录。
+
 Copilot 的上下文优先级：
 
-1. `00_imformation/` 中的项目清单、目标、需求和当前状态；
+1. 根目录 `Project.md` 中的项目索引、目录路由和问题路由；
 2. 与问题相关的 `00`～`09` 项目笔记；
 3. `10_Notes/drafts/` 中的 AI 草稿，仅作为待审核内容；
 4. `10_Notes/inbox/` 和 `archive/` 只允许格式整理，不作为项目事实。
 
-## 6. 与未来插件的关系
+### 5.6 直译成英文
+
+调用 `literal-translation` skill：
+
+```text
+使用 literal-translation 把 10_Notes/inbox/2026-11-15.md 直译成英文。
+保持句子顺序、限定词、不确定性和技术术语，不做意译。
+```
+
+## 6. 本地 Git 与每日维护
+
+`-SetupGit` 会初始化本地 Git（若目标还不是仓库），并把 `.gitignore` 配置成
+跟踪 Markdown、`.gitignore`、Copilot 配置和 `10_Notes/tools/`。硬件工程
+二进制文件不会进入本地知识历史。
+
+每日任务默认调用：
+
+```powershell
+10_Notes\tools\daily-maintenance.ps1 `
+  -Vault <VaultRoot> `
+  -RunCopilot `
+  -Commit
+```
+
+任务执行流程：
+
+1. 找出最近 24 小时修改或新增的 Markdown；
+2. 在 `10_Notes/maintenance/runs/` 生成本次维护任务；
+3. 调用 GitHub Copilot CLI，并显式读取 `daily-note-maintenance` skill；
+4. 只填充缺失的安全字段，添加少量有依据的关键词和双链；
+5. 更新 `Project.md` 的“最近维护索引”；
+6. 更新 `10_Notes/maintenance/index.md`；
+7. 只把 Markdown 变更提交到本地 Git。
+
+默认不会把笔记自动移动到 `00`～`09`，只写入 `hw_suggested_folder` 供你确认。
+如需手动运行一次：
+
+```powershell
+10_Notes\tools\daily-maintenance.ps1 -Vault <VaultRoot> -RunCopilot -Commit
+```
+
+定时任务依赖已安装并登录的 GitHub Copilot CLI。没有 CLI 时，`install.ps1`
+仍可安装 Agent 工作区，但会拒绝注册每日任务。
+
+## 7. 与未来插件的关系
 
 本模板只提供文件级基础，不调用 PI plan、项目看板或其他插件的内部 API。
 
@@ -179,14 +260,15 @@ Copilot 的上下文优先级：
 插件不需要复制本模板的内部格式，只需保留未知 frontmatter 和 Markdown
 wikilink。未来通过 adapter 建立最小整合。
 
-## 7. 依赖
+## 8. 依赖
 
 - Windows PowerShell 7 或 Windows PowerShell 5.1；
 - Obsidian；
 - GitHub Copilot workspace；
+- GitHub Copilot CLI（仅每日自动维护需要）；
 - 无 Python、Node.js 或第三方插件依赖。
 
-## 8. 模板结构
+## 9. 模板结构
 
 ```text
 hardware-obsidian-copilot-template/
@@ -195,23 +277,36 @@ hardware-obsidian-copilot-template/
 └── payload/
     ├── .github/
     │   ├── copilot-instructions.md
-    │   └── instructions/
-    │       ├── capture-workspace.instructions.md
-    │       └── project-notes.instructions.md
+    │   ├── instructions/
+    │   │   ├── capture-workspace.instructions.md
+    │   │   └── project-notes.instructions.md
+    │   └── skills/
+    │       ├── format-notes/SKILL.md
+    │       ├── project-question/SKILL.md
+    │       ├── literal-translation/SKILL.md
+    │       └── daily-note-maintenance/SKILL.md
+    ├── Project.md
+    ├── .gitignore
     └── 10_Notes/
         ├── README.md
         ├── inbox/
         ├── drafts/
         ├── review/
         ├── archive/
-        └── templates/
+        ├── maintenance/
+        │   ├── README.md
+        │   ├── index.md
+        │   └── runs/
+        ├── templates/
             ├── raw-capture.md
             ├── context-candidate.md
-            ├── deliverable-draft.md
-            └── project-manifest.md
+            └── deliverable-draft.md
+        └── tools/
+            ├── README.md
+            └── daily-maintenance.ps1
 ```
 
-## 9. 验证
+## 10. 验证
 
 ```powershell
 # 在临时目录验证安装器
@@ -219,8 +314,10 @@ $tmp = Join-Path $env:TEMP ('hw-obsidian-' + [guid]::NewGuid())
 New-Item -ItemType Directory $tmp | Out-Null
 .\install.ps1 -Target $tmp
 Test-Path (Join-Path $tmp '10_Notes\README.md')
+Test-Path (Join-Path $tmp 'Project.md')
 Test-Path (Join-Path $tmp '.github\copilot-instructions.md')
 Get-ChildItem (Join-Path $tmp '.github\instructions')
+Get-ChildItem (Join-Path $tmp '.github\skills')
 ```
 
 安装器应输出新增和跳过文件清单，并明确说明未触碰 `00`～`09`。
