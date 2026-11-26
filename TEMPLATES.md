@@ -20,8 +20,9 @@
 | 8 | `ltspice-circuit-generation-template/` | 领域脚手架（待实跑验证） | LTspice Prototype 电路：调研→feature→坐标/参考 `.asc`→网表契约→SpiceLib 调参→需求波形报告 | Python 3.12 / uv / SpiceLib / LTspice / MCP / NumPy / SciPy | `ltspice-circuit-generation-template/README.md` |
 | 9 | `sdd-workflow-portable-direct-plan-template/` | 流程框架 | **#6 的单计划版**：删掉 S7 细化，S5 的 `tasks.md` 直接写成可执行计划（`### Task N:` 块），全流程只有一份计划文档 | Markdown 契约 + 自带技能副本 + spec-kit 模板/技能覆盖 | `sdd-workflow-portable-direct-plan-template/README.md` |
 | 10 | `hardware-obsidian-copilot-template/` | 知识库/Agent 工作区（安装式） | 在既有硬件项目 Vault 中增加 **`Project.md` 索引、`10_Notes/`、Copilot Skills、Git 每日维护**，不改 `00`～`09` 业务目录 | Markdown + PowerShell + GitHub Copilot instructions/skills + local Git | `hardware-obsidian-copilot-template/README.md` |
+| 11 | `sdd-workflow-plugin-direct-plan-template/` | 流程框架 | **#5 的零复制单计划版**：superpowers/CE 来自全局插件，S5 的 `tasks.md` 直接作为执行计划，不产生 `exec-plan.md` | Markdown 契约 + 插件依赖 + spec-kit 项目级 tasks 覆盖 | `sdd-workflow-plugin-direct-plan-template/README.md` |
 
-> `#1` 是**拷贝式**模板（拷走即成新工程骨架）；`#2`/`#3`/`#4`/`#5` 是**安装式**模板
+> `#1` 是**拷贝式**模板（拷走即成新工程骨架）；`#2`/`#3`/`#4`/`#5`/`#6`/`#9`/`#10`/`#11` 是**安装式**模板
 > （用安装器/拷贝命令把工作流装进已有目标项目）。两类落地方式不同，别混。
 > `#4` 是**上游原版**（装 `specify` CLI → `specify init` 进项目）；`#2`/`#3` 是借其骨架**自研的中文门禁改造版**。
 > `#5` 是**上游原版三合一调度器**且**零复制**：与上游一模一样的技能留在全局插件（永远跟上游更新），
@@ -29,6 +30,8 @@
 > `#6` 是它的**自带技能版**（同契约、技能随模板走），用于移植到没装插件的机器；代价是副本会过期。
 > `#9` 是 `#6` 的**单计划版**：删掉 S7「细化」，`tasks.md` 在 S5 直接产出执行计划（无 `exec-plan.md`）；
 > 阶段号与 #5/#6 **不兼容**，同一个 feature 只选一套。
+> `#11` 是 `#5` 的**零复制单计划版**：技能仍来自全局插件，但流程与 #9 对齐，`tasks.md` 直接执行；
+> 项目内只覆盖 spec-kit 的 `speckit-tasks` 与 tasks 模板，不复制 superpowers/CE 技能。
 > `#7` 既不是工程骨架也不是安装器，而是**技能载荷**（拷贝式）：`SKILL.md` + `reference/` 拷到目标平台
 > 的技能目录即可；**不要装给 Codex**（会与 #5/#6 的技能互相命中）。
 > `#8` 是 `#1` 的候选替代脚手架，目前处于**用户实跑验证期**；验证通过前不把 `#1` 标记为 obsolete。
@@ -61,6 +64,7 @@
 | 三合一：spec-kit 章程→任务 + superpowers 执行纪律 + CE 沉淀 | #5 | 唯一硬冲突 `speckit-implement/converge` 已列入排除清单 |
 | 移植到没装插件的机器 / 换台电脑还要能用 / 不想依赖 marketplace 与插件开关 | #6 / #9 | 都是自带技能版；#9 另删掉了 S7 细化 |
 | 两份计划文档重复 / 想让 `tasks.md` 直接当执行计划 / P4 一次审完执行步骤 | #9 | 从 #6 fork；`tasks.md` 用 `### Task N:` 块，S7 直接执行；需 `-SpecKit` |
+| 已装 superpowers/CE 插件 / 想零复制 / 同时只要 `tasks.md` 单计划 / 接受插件技能开关 | #11 | 从 #5 fork；项目内只覆盖 spec-kit tasks 技能与模板；`writing-plans` 需关闭 |
 | 写个小脚本 / 单文件工具 / 简单应用，不想走重流程 | #7 | 七步轻量流程；#5/#6 在这种 case 上太重 |
 | 脚本库、有没有现成脚本、可复用比例、lessonlearnt、经验沉淀、知识沉淀 | #7 | `index.md` 检索 + `lessonlearnt.md` 两级索引 |
 | 纯沙盒环境（没 git、不能装任何工具）下的脚本开发与版本管理 | #7 | 版本只用文件名/目录名表达，禁止调用 git |
@@ -84,17 +88,20 @@
 4. 命中 #5 → 读 `sdd-workflow-template/README.md`（含阶段契约 `WORKFLOW.md`；依赖 #4 的 CLI）。
 5. 命中 #6 → 读 `sdd-workflow-portable-template/README.md`（自带技能版；先确认是"要移植到没装插件的机器"）。
 6. 命中 #9 → 读 `sdd-workflow-portable-direct-plan-template/README.md`（自带技能 + 单计划；先确认用户接受"P4 审执行步骤"）。
-7. 命中 #7 → 读 `scripthub-template/README.md` + `SKILL.md`（**技能载荷**，不是项目骨架；也不要装给 Codex）。
-8. 命中 #2/#3 → 先按下表选一个，再只读该模板的 `README.md`（必要时读模板内 `AGENTS.md`）。
-9. 命中 #10 → 读 `hardware-obsidian-copilot-template/README.md`（安装式；追加 `Project.md`、`10_Notes/`、Copilot instructions/skills 和可选每日维护）。
-10. 全部未命中 → 直接告诉用户"当前没有匹配模板"，说明最接近的选项，不要硬套。
+7. 命中 #11 → 读 `sdd-workflow-plugin-direct-plan-template/README.md`（零复制 + 单计划；先确认插件已启用且接受关掉 `writing-plans`）。
+8. 命中 #7 → 读 `scripthub-template/README.md` + `SKILL.md`（**技能载荷**，不是项目骨架；也不要装给 Codex）。
+9. 命中 #2/#3 → 先按下表选一个，再只读该模板的 `README.md`（必要时读模板内 `AGENTS.md`）。
+10. 命中 #10 → 读 `hardware-obsidian-copilot-template/README.md`（安装式；追加 `Project.md`、`10_Notes/`、Copilot instructions/skills 和可选每日维护）。
+11. 全部未命中 → 直接告诉用户"当前没有匹配模板"，说明最接近的选项，不要硬套。
 
-> **落地 SDD 工作流（`#5`/`#6`/`#9`）前先做环境检查**：看 `~/.codex/plugins/cache/` 下是否同时存在
+> **落地 SDD 工作流（`#5`/`#6`/`#9`/`#11`）前先做环境检查**：看 `~/.codex/plugins/cache/` 下是否同时存在
 > `openai-api-curated/superpowers/` 与 `compound-engineering-plugin/compound-engineering/`，
 > 且 `~/.codex/config.toml` 里两个 `[plugins."…"]` 的 `enabled` 不为 `false`。
 > **齐备 → `#5`**（零复制，技能跟上游更新）；**任一缺失 → `#6`**（自带技能，可移植）。
 > `#9` 也是自带技能，环境结论与 `#6` 相同；核心区别是阶段结构（`tasks.md` 即执行计划），
 > 另有 S1-S5 审查/冻结与门禁重排。
+> **插件已齐备且想单计划 → `#11`**（零复制 + `tasks.md` 即执行计划）；它需要关闭
+> `writing-plans`，并由 `<Target>/.agents/skills/sdd-router` 强制任务块连续到 EOF。
 
 | 选型问题 | 选 #2 universal | 选 #3 fusion |
 |---|---|---|
@@ -128,6 +135,11 @@
 > `[建议]` 如果你已经确认"`tasks.md` 就该是执行计划"（不再单独产 `exec-plan.md`），选 #9。
 > `[反对意见]` P4 的评审对象从 30 KB 变成 ~70 KB；#9 的阶段号与 #5/#6 不兼容（S7 含义不同），
 > `.sdd/state.yaml` 不能混用；`vendor/` 仍是 2026-10-16 快照。它目前**还没经过一次真实项目验证**。
+>
+> `[建议]` 如果你已经装了 superpowers / CE，又不想维护 `vendor/` 副本，同时要单计划，选 #11。
+> `[反对意见]` #11 仍需执行插件单技能关停（包括 `writing-plans`），换机器/重装要重做；
+> 插件升级可能改变 `task-brief` 行为，因此 `tasks.md` 必须保持任务块连续到 EOF；项目内仍有
+> spec-kit `speckit-tasks` 覆盖文件，不是"一个项目文件都不装"。
 
 ---
 
@@ -283,6 +295,26 @@ D:\01_lixuan\01_AI\00_Project_Template\universal-workflow-template\install.ps1 `
 | 安装后布局 | **基础 27 个技能**（12 superpowers + 14 CE + router）；`-SpecKit` 另加 `speckit-*` owner（具体数量随 spec-kit 版本），并把 3 个硬冲突技能移入 `.sdd/disabled-skills/`。另有 `.specify/templates/overrides/tasks-template.md`、`.sdd/{WORKFLOW.md,THIRD-PARTY-NOTICES.md,artifacts.yaml,scripts/artifact-hash.ps1}`、`AGENTS.md` 路由段 |
 | 验证状态 | ⏳ **待用户在新项目跑通一次后确认**；通过前不要把 #5/#6 标记为 obsolete |
 | 版本 | 1.1.2（2026-11-14）：修复安装器 here-string 反引号转义导致生成的 `AGENTS.md` 含 TAB/ESC。1.1.1 修正跨文件门禁编号、S5-lite、冻结台账示例与插件检测；1.1.0 引入 S1–S5 审查循环 + 冻结台账。1.0.0 为 #6 fork 基线 |
+
+---
+
+### #11 sdd-workflow-plugin-direct-plan-template
+
+| 项 | 内容 |
+|---|---|
+| 定位 | **#5 的零复制单计划版**：保留全局插件依赖，删掉 S7「细化」，原 S8 执行重编号为 S7；S5 的 `tasks.md` 直接作为执行计划 |
+| 类型 | 安装式模板（**零复制**）—— `install.ps1` 只装 `sdd-router`、`.sdd/` 契约与冻结工具；`-SpecKit` 后覆盖 spec-kit 项目级 `speckit-tasks` 与 tasks 模板，并把 3 个 `speckit-*` 硬冲突技能移入 `.sdd/disabled-skills/` |
+| 适合 | 已安装并启用 superpowers / compound-engineering；想跟上游更新；不想维护 2.5 MB `vendor/`；只要 `tasks.md` 单计划 |
+| 不适合 | 没装插件（用 #6/#9）；不愿在插件 UI 里逐技能关闭冲突项；不能接受 `writing-plans` 全局关闭 |
+| 阶段表 | S1 澄清(审查→P1) → S2 章程(审查→P2) → S3 规格(审查→P3) → S4 技术计划(审查→冻结，无人工门禁) → S5 执行计划(审查→P4) → S6 worktree → S7 执行（内含 S8 TDD / S9 评审 / S10 验证）→ S11 收尾 → S12 沉淀 |
+| 与 #5 的区别 | ① 删除 S7 细化；② `tasks.md` 改为可执行 `### Task N:` 块；③ 禁用 `writing-plans`；④ S1–S5 增加 `ce-doc-review` 审查、P1–P4 与冻结台账；⑤ 项目内覆盖 spec-kit tasks 技能与模板 |
+| 与 #9 的区别 | 行为与 #9 对齐，但技能来自全局插件，不打包 `vendor/`；`task-brief` 不修改，因此要求 `tasks.md` 所有 `##` 段前置、任务块连续到 EOF |
+| 模板内容 | `WORKFLOW.md`、`skills/sdd-router/`、`skills/speckit-tasks/`、`templates/tasks-template.md`、`scripts/artifact-hash.ps1`、`install.ps1`、`THIRD-PARTY-NOTICES.md`、`README.md`、`AGENTS.md` |
+| 安装后布局 | `.agents/skills/sdd-router/`、spec-kit 项目级 `.agents/skills/speckit-tasks/SKILL.md` 覆盖、`.specify/templates/overrides/tasks-template.md`、`.sdd/{WORKFLOW.md,THIRD-PARTY-NOTICES.md,artifacts.yaml,scripts/artifact-hash.ps1}`、`.sdd/disabled-skills/`、`AGENTS.md` 路由段 |
+| 依赖 | 两个全局插件必须已安装并启用；`specify` CLI；git；`ce-doc-review`；完整流程必须 `-SpecKit` |
+| 机器契约 | `task-brief` 只读 `#+ Task <整数>`；所有 `##` 必须在任务前，`### Task 1:` 之后不得再出现 `##`，任务块连续到 EOF |
+| 验证状态 | ⏳ **待实跑验证**；通过前不要把 #5 标记为 obsolete |
+| 版本 | 1.0.0（2026-11-26）：从 #5 fork；单计划 + S1–S5 审查/冻结 + 零复制 |
 
 ---
 
